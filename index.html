@@ -273,56 +273,70 @@
       <!-- Actionable Summary Strip -->
       <div id="actionStrip" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
-      <!-- KPI Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="card p-4 sm:p-5">
-          <div class="flex items-start justify-between">
+      <!-- Stock-First KPI Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-4 sm:p-5 border-l-4 border-l-sky-600">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Giấy in đã cấp (2026)</p>
-              <p id="kpiPaperTotal" class="text-2xl font-bold text-[#0f2d59] mt-1">65 thùng</p>
-              <p id="kpiPaperRam" class="text-xs text-slate-500 mt-1">≈ 325 ram A4 (5 ram/thùng)</p>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tồn kho Giấy A4</p>
+              <p id="kpiPaperStock" class="text-3xl font-bold text-[#0f2d59] mt-1">21 thùng</p>
+              <p id="kpiPaperRunway" class="text-xs text-slate-500 mt-1">105 ram • Đủ dùng ~3.9 tháng</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
               <i data-lucide="file-text" class="w-4 h-4"></i>
             </div>
           </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Đã cấp năm 2026</span>
+            <span id="kpiPaperTotal" class="font-semibold text-slate-700">65 thùng (325 ram)</span>
+          </div>
         </div>
-        <div class="card p-4 sm:p-5">
-          <div class="flex items-start justify-between">
+
+        <div class="card p-4 sm:p-5 border-l-4 border-l-violet-600">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Mực in đã cấp (ròng)</p>
-              <p id="kpiInkTotal" class="text-2xl font-bold text-violet-700 mt-1">57 hộp</p>
-              <p id="kpiInkDetail" class="text-xs text-slate-500 mt-1">59 xuất • 2 trả lại hỏng</p>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tồn kho Mực in</p>
+              <p id="kpiInkStock" class="text-3xl font-bold text-violet-700 mt-1">117 hộp</p>
+              <p id="kpiInkStockSub" class="text-xs text-slate-500 mt-1">10 mã theo dõi • 2 mã đã hết</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
+            <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
               <i data-lucide="printer" class="w-4 h-4"></i>
             </div>
           </div>
-        </div>
-        <div class="card p-4 sm:p-5">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tồn kho Giấy A4</p>
-              <p id="kpiPaperStock" class="text-2xl font-bold text-teal-700 mt-1">21 thùng</p>
-              <p id="kpiPaperRunway" class="text-xs text-slate-500 mt-1">105 ram • Đủ dùng ~3.9 tháng</p>
-            </div>
-            <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
-              <i data-lucide="archive" class="w-4 h-4"></i>
-            </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Đã cấp ròng 2026</span>
+            <span id="kpiInkTotal" class="font-semibold text-slate-700">57 hộp (59 xuất • 2 trả)</span>
           </div>
         </div>
-        <div class="card p-4 sm:p-5">
-          <div class="flex items-start justify-between">
+
+        <div class="card p-4 sm:p-5 border-l-4 border-l-rose-500">
+          <div class="flex items-start justify-between gap-2">
             <div>
               <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cảnh báo tồn kho</p>
-              <p id="kpiLowStockCount" class="text-2xl font-bold text-rose-600 mt-1">0 mục</p>
+              <p id="kpiLowStockCount" class="text-3xl font-bold text-rose-600 mt-1">0 mục</p>
               <p id="kpiOldCountNote" class="text-xs text-slate-500 mt-1">Mã mực mốc cũ 18/05</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
               <i data-lucide="alert-triangle" class="w-4 h-4"></i>
             </div>
           </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Mức tồn tối thiểu</span>
+            <button type="button" data-goto-low="1" class="font-semibold text-rose-600 hover:underline">Xem danh sách →</button>
+          </div>
         </div>
+      </div>
+
+      <!-- Compact Live Stock Breakdown: Giấy in & từng mã Mực in -->
+      <div class="card p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-800">Số lượng tồn từng mã Mực in &amp; Giấy in</h2>
+            <span class="hidden sm:inline text-[11px] text-slate-400">(Xanh: đủ dùng • Vàng: sắp hết • Đỏ: đã hết)</span>
+          </div>
+          <button type="button" data-goto-tab="inventory" class="text-xs font-semibold text-teal-700 hover:underline whitespace-nowrap">Quản lý kho →</button>
+        </div>
+        <div id="dashboardStockGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
       </div>
 
       <!-- Charts Row -->
@@ -383,7 +397,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-800">Quản lý tồn kho vật tư</h2>
-            <p class="text-xs text-slate-500">Ưu tiên Giấy &amp; Mực in • NYP tính theo 13 người (3 LĐ đội + 10 Tổng hợp) &amp; không gian chung</p>
+            <p class="text-xs text-slate-500">Ưu tiên Giấy &amp; Mực in • NYP: 13 người trực tiếp &amp; ~25 người không gian chung</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnOpenReceiptInv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center gap-1.5">
@@ -410,7 +424,7 @@
           </div>
         </div>
         <div id="nypScopeNote" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-900">
-          <strong>Định mức NYP mới:</strong> Đã thu gọn từ <strong>69 người</strong> xuống còn <strong>13 người trực tiếp</strong> (3 lãnh đạo đội + 10 bộ phận Tổng hợp) + <strong>không gian chung đơn vị</strong>. Ngưỡng <code>min</code> của 20 mục NYP đã được hạ tương ứng (riêng mục dùng chung như giấy vệ sinh, tẩy rửa, xịt phòng giữ mức dự phòng vệ sinh).
+          <strong>Định mức NYP mới (giảm từ 69 người):</strong> Nhóm dùng trực tiếp tính theo <strong>13 người</strong> (3 LĐ đội + 10 Tổng hợp ≈ 18,8%); nhóm <strong>không gian chung</strong> (WC, tẩy rửa, xịt phòng, pin…) tính theo <strong>~25 người</strong> (≈ 36,2%, VD: giấy vệ sinh <code>min = 14 cuộn</code>).
         </div>
       </div>
 
@@ -613,6 +627,126 @@
 
     <!-- TAB 5: REPORTS & DEPARTMENTS -->
     <section id="tab-reports" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+          <button type="button" data-rep-sub="forecast" class="rep-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2d59] text-white inline-flex items-center gap-1.5">
+            <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i> Dự trù mua sắm &amp; Xin cấp
+          </button>
+          <button type="button" data-rep-sub="summary" class="rep-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Báo cáo năm &amp; Bộ phận
+          </button>
+        </div>
+        <span class="text-xs text-slate-500">Chuyển đổi nhanh giữa <strong>lập dự trù mới</strong> và <strong>tổng kết đã cấp</strong></span>
+      </div>
+
+      <!-- SUB-VIEW 1: FORECAST / PLANNING -->
+      <div id="repSub-forecast" class="space-y-5">
+        <!-- A. Giấy in & Mực in requisition from Văn phòng -->
+        <div class="card p-5 space-y-4 border-l-4 border-l-sky-600">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[#0f2d59] flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4 text-sky-600"></i>
+                1. Dự trù xin cấp phát Giấy in &amp; Mực in (gửi Văn phòng)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Tính theo nhịp sử dụng thực tế năm 2026 của <strong>toàn đơn vị (69 người)</strong> • Có thể sửa trực tiếp cột <strong>SL xin cấp</strong> trước khi xuất</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <select id="fcOfficeMonths" class="px-2.5 py-1.5 text-xs font-medium border border-slate-200 rounded-lg bg-white">
+                <option value="1">Dự trù 1 tháng</option>
+                <option value="3" selected>Dự trù 1 quý (3 tháng)</option>
+                <option value="6">Dự trù 6 tháng</option>
+              </select>
+              <select id="fcOfficeBuffer" class="px-2.5 py-1.5 text-xs font-medium border border-slate-200 rounded-lg bg-white">
+                <option value="0">Dự phòng: 0%</option>
+                <option value="0.1" selected>Dự phòng: +10%</option>
+                <option value="0.2">Dự phòng: +20%</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <input id="fcOfficeOnlyNeed" type="checkbox" class="rounded border-slate-300 text-sky-600" />
+                Chỉ mục cần xin
+              </label>
+              <button type="button" id="btnCopyFcOffice" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2d59] hover:bg-[#1a417a] text-white inline-flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy (M01/QT03-VP)
+              </button>
+              <button type="button" id="btnExportFcOfficeCsv" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+              </button>
+              <button type="button" onclick="window.print()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> In
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Mặt hàng / Mã mực</th>
+                  <th class="px-4 py-2.5">ĐVT</th>
+                  <th class="px-4 py-2.5 text-right">TB/tháng (2026)</th>
+                  <th class="px-4 py-2.5 text-right">Nhu cầu kỳ</th>
+                  <th class="px-4 py-2.5 text-right">Tồn kho hiện tại</th>
+                  <th class="px-4 py-2.5 text-right">SL xin cấp (sửa được)</th>
+                  <th class="px-4 py-2.5">Mốc kiểm kê</th>
+                </tr>
+              </thead>
+              <tbody id="fcOfficeTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <p id="fcOfficeSummary" class="text-xs text-slate-600 font-medium"></p>
+        </div>
+
+        <!-- B. Nhu yếu phẩm purchasing forecast -->
+        <div class="card p-5 space-y-4 border-l-4 border-l-emerald-600">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-emerald-900 flex items-center gap-2">
+                <i data-lucide="shopping-cart" class="w-4 h-4 text-emerald-600"></i>
+                2. Dự trù mua sắm Nhu yếu phẩm (theo tháng / quý)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Phạm vi mới: <strong>13 người trực tiếp</strong> (3 LĐ đội + 10 Tổng hợp) và <strong>tổng ~25 người không gian chung</strong> • Quy đổi từ mốc kiểm kê 21/09 → 09/12/2026</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <select id="fcNypMonths" class="px-2.5 py-1.5 text-xs font-medium border border-slate-200 rounded-lg bg-white">
+                <option value="1">Dự trù 1 tháng</option>
+                <option value="3" selected>Dự trù 1 quý (3 tháng)</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <input id="fcNypOnlyNeed" type="checkbox" class="rounded border-slate-300 text-emerald-600" />
+                Chỉ mục cần mua
+              </label>
+              <button type="button" id="btnCopyFcNyp" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white inline-flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy danh sách mua
+              </button>
+              <button type="button" id="btnExportFcNypCsv" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Mặt hàng NYP</th>
+                  <th class="px-4 py-2.5">Phạm vi</th>
+                  <th class="px-4 py-2.5">ĐVT</th>
+                  <th class="px-4 py-2.5 text-right">Ước tính/tháng</th>
+                  <th class="px-4 py-2.5 text-right">Nhu cầu kỳ</th>
+                  <th class="px-4 py-2.5 text-right">Tồn kho</th>
+                  <th class="px-4 py-2.5 text-right">SL cần mua (sửa được)</th>
+                </tr>
+              </thead>
+              <tbody id="fcNypTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <p id="fcNypSummary" class="text-xs text-slate-600 font-medium"></p>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: EXISTING SUMMARY REPORT & DEPARTMENTS -->
+      <div id="repSub-summary" class="hidden space-y-5">
       <div class="card p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
@@ -702,6 +836,7 @@
             <p class="text-xs text-slate-600">Mực 76A đã hết (0), CF276A còn 10 (đã đếm 09/12). Các mã CF280A, 80A, 26A, 05A, TN3608 cần rà soát lại số thực tế.</p>
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -1069,7 +1204,7 @@ function doPost(e) {
 
   <script>
     const STORAGE_KEY_LOGS = 'kv4_vpp_logs_v1';
-    const STORAGE_KEY_INV = 'kv4_vpp_inv_v3';
+    const STORAGE_KEY_INV = 'kv4_vpp_inv_v4';
     const STORAGE_KEY_REC = 'kv4_vpp_receipts_v1';
     const STORAGE_KEY_REQ = 'kv4_vpp_requests_v1';
     const STORAGE_KEY_GAS = 'kv4_vpp_gas_url_v1';
@@ -1168,22 +1303,22 @@ function doPost(e) {
       { id: 'n1', name: 'Nước uống bình 19L', category: 'Nhu yếu phẩm', unit: 'Bình', stock: 8, min: 2, note: 'Kiểm kê 09/12/2026 (trước: 18 ngày 21/9)' },
       { id: 'n2', name: 'Nước uống chai 350ml (thùng 24)', category: 'Nhu yếu phẩm', unit: 'Thùng', stock: 33, min: 3, note: 'Kiểm kê 09/12/2026 • Tốt (trước: 44)' },
       { id: 'n3', name: 'Nước uống chai 500ml (thùng 24)', category: 'Nhu yếu phẩm', unit: 'Thùng', stock: 8, min: 2, note: 'Kiểm kê 09/12/2026 (trước: 16)' },
-      { id: 'n4', name: 'Giấy vệ sinh cuộn nhỏ', category: 'Nhu yếu phẩm', unit: 'Cuộn', stock: 20, min: 10, note: 'Kiểm kê 09/12/2026 (trước: 115, giảm 95)' },
+      { id: 'n4', name: 'Giấy vệ sinh cuộn nhỏ', category: 'Nhu yếu phẩm', unit: 'Cuộn', stock: 20, min: 14, note: 'Kiểm kê 09/12/2026 (trước: 115, giảm 95)' },
       { id: 'n5', name: 'Khăn giấy lụa hộp 180 tờ', category: 'Nhu yếu phẩm', unit: 'Hộp', stock: 2, min: 2, note: 'Kiểm kê 09/12/2026' },
       { id: 'n6', name: 'Khăn giấy ướt', category: 'Nhu yếu phẩm', unit: 'Bịch', stock: 19, min: 2, note: 'Kiểm kê 09/12/2026 (trước: 27)' },
       { id: 'n7', name: 'Khăn giấy ăn', category: 'Nhu yếu phẩm', unit: 'Bịch', stock: 2, min: 2, note: 'Kiểm kê 09/12/2026 (trước: 11)' },
       { id: 'n8', name: 'Nước rửa chén 3,8kg', category: 'Nhu yếu phẩm', unit: 'Bình', stock: 2, min: 1, note: 'Kiểm kê 09/12/2026 (trước: 4)' },
       { id: 'n9', name: 'Nước rửa chén 800g', category: 'Nhu yếu phẩm', unit: 'Chai', stock: 1, min: 1, note: 'Kiểm kê 09/12/2026' },
       { id: 'n10', name: 'Nước rửa tay 250g', category: 'Nhu yếu phẩm', unit: 'Chai', stock: 3, min: 2, note: 'Kiểm kê 09/12/2026' },
-      { id: 'n11', name: 'Nước tẩy nhà tắm, toilet', category: 'Nhu yếu phẩm', unit: 'Chai', stock: 2, min: 1, note: 'Kiểm kê 09/12/2026 (trước: 3)' },
+      { id: 'n11', name: 'Nước tẩy nhà tắm, toilet', category: 'Nhu yếu phẩm', unit: 'Chai', stock: 2, min: 2, note: 'Kiểm kê 09/12/2026 (trước: 3)' },
       { id: 'n12', name: 'Xà bông cục 90g', category: 'Nhu yếu phẩm', unit: 'Cục', stock: 5, min: 2, note: 'Kiểm kê 09/12/2026' },
       { id: 'n13', name: 'Xịt phòng', category: 'Nhu yếu phẩm', unit: 'Chai', stock: 5, min: 2, note: 'Kiểm kê 09/12/2026' },
-      { id: 'n14', name: 'Xịt côn trùng', category: 'Nhu yếu phẩm', unit: 'Chai', stock: 4, min: 1, note: 'Kiểm kê 09/12/2026' },
-      { id: 'n15', name: 'Sáp thơm', category: 'Nhu yếu phẩm', unit: 'Cục', stock: 2, min: 1, note: 'Kiểm kê 09/12/2026' },
-      { id: 'n16', name: 'Khăn lau đa năng', category: 'Nhu yếu phẩm', unit: 'Cái', stock: 2, min: 1, note: 'Kiểm kê 09/12/2026 • Tốt' },
+      { id: 'n14', name: 'Xịt côn trùng', category: 'Nhu yếu phẩm', unit: 'Chai', stock: 4, min: 2, note: 'Kiểm kê 09/12/2026' },
+      { id: 'n15', name: 'Sáp thơm', category: 'Nhu yếu phẩm', unit: 'Cục', stock: 2, min: 2, note: 'Kiểm kê 09/12/2026' },
+      { id: 'n16', name: 'Khăn lau đa năng', category: 'Nhu yếu phẩm', unit: 'Cái', stock: 2, min: 2, note: 'Kiểm kê 09/12/2026 • Tốt' },
       { id: 'n17', name: 'Ống hút', category: 'Nhu yếu phẩm', unit: 'Bịch', stock: 3, min: 1, note: 'Kiểm kê 09/12/2026' },
       { id: 'n18', name: 'Keo dán chuột', category: 'Nhu yếu phẩm', unit: 'Miếng', stock: 1, min: 1, note: 'Kiểm kê 09/12/2026 • Tốt' },
-      { id: 'n19', name: 'Pin AA, AAA', category: 'Nhu yếu phẩm', unit: 'Đôi', stock: 26, min: 4, note: '09/12/2026 • 5 đôi AA, 21 đôi AAA' },
+      { id: 'n19', name: 'Pin AA, AAA', category: 'Nhu yếu phẩm', unit: 'Đôi', stock: 26, min: 5, note: '09/12/2026 • 5 đôi AA, 21 đôi AAA' },
       { id: 'n20', name: 'Ổ cắm điện đa năng', category: 'Nhu yếu phẩm', unit: 'Cái', stock: 1, min: 1, note: 'Kiểm kê 09/12/2026 • Tốt' },
       // VPP dùng thường xuyên thực đếm 09/12/2026
       { id: 'v1', name: 'Bút dạ quang (hồng)', category: 'VPP khác', unit: 'Cây', stock: 8, min: 3, note: 'Kiểm kê 09/12/2026 • Tốt' },
@@ -1351,6 +1486,7 @@ function doPost(e) {
       renderReceiptsTable();
       renderRequestsTable();
       renderReportTable();
+      renderForecasts();
       renderDepartments();
       if (window.lucide) lucide.createIcons();
     }
@@ -1368,14 +1504,53 @@ function doPost(e) {
       const lowItems = inventory.filter(i => i.stock <= i.min);
       const oldInkItems = inventory.filter(i => i.category === 'Mực in' && (String(i.note).includes('18/5') || String(i.note).includes('Chưa đếm')));
 
-      document.getElementById('kpiPaperTotal').textContent = `${paperTotal} thùng`;
-      document.getElementById('kpiPaperRam').textContent = `≈ ${paperTotal * 5} ram A4 (5 ram/thùng)`;
-      document.getElementById('kpiInkTotal').textContent = `${inkNet} hộp`;
-      document.getElementById('kpiInkDetail').textContent = `${inkOut} xuất • ${inkRet} trả lại hỏng`;
+      const inkItems = inventory.filter(i => i.category === 'Mực in');
+      const totalInkStock = inkItems.reduce((s, i) => s + Number(i.stock || 0), 0);
+      const outInkCount = inkItems.filter(i => Number(i.stock) === 0).length;
+      const lowInkCount = inkItems.filter(i => Number(i.stock) > 0 && Number(i.stock) <= Number(i.min)).length;
+
       document.getElementById('kpiPaperStock').textContent = `${paperStock} thùng`;
       document.getElementById('kpiPaperRunway').textContent = `${paperStock * 5} ram • Đủ dùng ~${runway} tháng`;
+      document.getElementById('kpiPaperTotal').textContent = `${paperTotal} thùng (${paperTotal * 5} ram)`;
+      document.getElementById('kpiInkStock').textContent = `${totalInkStock} hộp`;
+      document.getElementById('kpiInkStockSub').textContent = `${inkItems.length} mã • Hết: ${outInkCount} • Sắp hết: ${lowInkCount}`;
+      document.getElementById('kpiInkTotal').textContent = `${inkNet} hộp (${inkOut} xuất • ${inkRet} trả)`;
       document.getElementById('kpiLowStockCount').textContent = `${lowItems.length} mục`;
       document.getElementById('kpiOldCountNote').textContent = `${oldInkItems.length} mã mực cần rà soát mốc 18/05`;
+
+      const grid = document.getElementById('dashboardStockGrid');
+      if (grid) {
+        const primaryItems = inventory.filter(i => i.category === 'Giấy in' || i.category === 'Mực in');
+        grid.innerHTML = primaryItems.map(it => {
+          const st = Number(it.stock);
+          const cls = st === 0
+            ? 'bg-rose-50 border-rose-200 text-rose-800'
+            : (st <= Number(it.min) ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50/70 border-emerald-200 text-emerald-900');
+          const tag = String(it.note || '').includes('09/12/2026') && !String(it.note || '').includes('Chưa đếm')
+            ? '09/12'
+            : (String(it.note || '').includes('29/12/2026') ? '29/12' : '18/05');
+          return `
+            <button type="button" onclick="openInventoryFor('${escapeHtml(it.name)}')" class="rounded-xl border p-2.5 text-left transition hover:shadow-sm ${cls}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-semibold truncate">${escapeHtml(it.name)}</span>
+                <span class="text-[9px] px-1 py-0.5 rounded bg-white/70 text-slate-500 shrink-0">${tag}</span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="text-lg font-bold leading-none">${st}</span>
+                <span class="text-[10px] opacity-75">${escapeHtml(it.unit)}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function openInventoryFor(name) {
+      invGroupFilter = 'primary';
+      const inp = document.getElementById('searchInventory');
+      if (inp) inp.value = name;
+      renderInventoryTable();
+      switchTab('inventory');
     }
 
     function renderActionStrip() {
@@ -1727,7 +1902,143 @@ function doPost(e) {
       if (window.lucide) lucide.createIcons();
     }
 
-    function renderReportTable() {
+    // Forecast / Planning metadata for NYP (baseline from 21/09 -> 09/12/2026 = ~2.6 months for 69 people)
+    const NYP_FORECAST_META = {
+      n1: { scope: '13', base69Month: 10 / 2.6 },  // Nước bình 19L: 18->8
+      n2: { scope: '13', base69Month: 11 / 2.6 },  // Nước chai 350ml: 44->33 (+ họp/khách)
+      n3: { scope: '13', base69Month: 8 / 2.6 },   // Nước chai 500ml: 16->8
+      n4: { scope: '25', base69Month: 95 / 2.6 },  // Giấy vệ sinh: 115->20
+      n5: { scope: '13', base69Month: 3.0 },       // Khăn giấy lụa
+      n6: { scope: '13', base69Month: 8 / 2.6 },   // Khăn giấy ướt: 27->19
+      n7: { scope: '13', base69Month: 9 / 2.6 },   // Khăn giấy ăn: 11->2
+      n8: { scope: '25', base69Month: 2 / 2.6 },   // Nước rửa chén 3.8kg: 4->2
+      n9: { scope: '25', base69Month: 1.0 },       // Nước rửa chén 800g
+      n10: { scope: '25', base69Month: 2.0 },      // Nước rửa tay 250g
+      n11: { scope: '25', base69Month: 1 / 2.6 + 0.5 }, // Nước tẩy toilet: 3->2
+      n12: { scope: '25', base69Month: 2.0 },      // Xà bông cục
+      n13: { scope: '25', base69Month: 2.0 },      // Xịt phòng
+      n14: { scope: '25', base69Month: 1.0 },      // Xịt côn trùng
+      n15: { scope: '25', base69Month: 1.5 },      // Sáp thơm
+      n16: { scope: '25', base69Month: 1.0 },      // Khăn lau đa năng
+      n17: { scope: '13', base69Month: 1.0 },      // Ống hút
+      n18: { scope: '25', base69Month: 1.0 },      // Keo dán chuột
+      n19: { scope: '25', base69Month: 6.0 },      // Pin AA, AAA
+      n20: { scope: '25', base69Month: 0.3 }       // Ổ cắm điện
+    };
+    const fcOfficeOverrides = {};
+    const fcNypOverrides = {};
+
+    function setReportSubTab(sub) {
+      document.querySelectorAll('.rep-sub-btn').forEach(btn => {
+        const active = btn.dataset.repSub === sub;
+        btn.classList.toggle('bg-[#0f2d59]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      document.getElementById('repSub-forecast').classList.toggle('hidden', sub !== 'forecast');
+      document.getElementById('repSub-summary').classList.toggle('hidden', sub !== 'summary');
+    }
+
+    function renderForecasts() {
+      // A. Office requisition (Giấy in & Mực in - 69 people)
+      const oMonths = Number(document.getElementById('fcOfficeMonths').value) || 3;
+      const oBuf = Number(document.getElementById('fcOfficeBuffer').value) || 0;
+      const oOnlyNeed = document.getElementById('fcOfficeOnlyNeed').checked;
+      const officeItems = inventory.filter(i => i.category === 'Giấy in' || i.category === 'Mực in');
+
+      const oRows = officeItems.map(it => {
+        const usedYear = logs
+          .filter(l => l.qty > 0 && ((it.category === 'Giấy in' && l.category === 'Giấy in') || (it.category === 'Mực in' && l.category === 'Mực in' && itemMatchesLog(it, l.item))))
+          .reduce((s, l) => s + Number(l.qty || 0), 0);
+        const avgMonth = usedYear / 12;
+        const baseDemand = avgMonth * oMonths;
+        const demand = Math.ceil(baseDemand * (1 + oBuf));
+        const autoReq = Math.max(0, demand - Number(it.stock || 0));
+        const finalReq = fcOfficeOverrides[it.id] !== undefined ? fcOfficeOverrides[it.id] : autoReq;
+        return { it, avgMonth, demand, finalReq, autoReq };
+      });
+      window._lastFcOffice = oRows;
+      const oVisible = oOnlyNeed ? oRows.filter(r => r.finalReq > 0) : oRows;
+      const oTbody = document.getElementById('fcOfficeTableBody');
+      oTbody.innerHTML = oVisible.length ? oVisible.map(({ it, avgMonth, demand, finalReq }) => `
+        <tr class="hover:bg-slate-50/80 ${finalReq > 0 ? 'bg-sky-50/30' : ''}">
+          <td class="px-4 py-2 font-semibold text-slate-800">${catBadge(it.category)} <span class="ml-1">${escapeHtml(it.name)}</span></td>
+          <td class="px-4 py-2 text-xs text-slate-600">${escapeHtml(it.unit)}</td>
+          <td class="px-4 py-2 text-right text-xs text-slate-500">${avgMonth.toFixed(1)}</td>
+          <td class="px-4 py-2 text-right font-medium text-slate-700">${demand}</td>
+          <td class="px-4 py-2 text-right font-bold ${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock}</td>
+          <td class="px-4 py-2 text-right">
+            <input type="number" min="0" value="${finalReq}" data-fc-office-id="${it.id}" class="w-20 px-2 py-1 text-right text-xs font-bold border ${finalReq > 0 ? 'border-sky-400 text-sky-900 bg-white' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </td>
+          <td class="px-4 py-2">${countDateBadge(it.note)}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Tồn kho hiện tại đã đủ dùng cho kỳ dự trù này!</td></tr>';
+
+      oTbody.querySelectorAll('[data-fc-office-id]').forEach(inp => {
+        inp.addEventListener('change', e => {
+          fcOfficeOverrides[e.target.dataset.fcOfficeId] = Math.max(0, parseInt(e.target.value, 10) || 0);
+          renderForecasts();
+        });
+      });
+
+      const needPaper = oRows.filter(r => r.it.category === 'Giấy in').reduce((s, r) => s + r.finalReq, 0);
+      const needInk = oRows.filter(r => r.it.category === 'Mực in').reduce((s, r) => s + r.finalReq, 0);
+      const needCodes = oRows.filter(r => r.it.category === 'Mực in' && r.finalReq > 0).length;
+      document.getElementById('fcOfficeSummary').textContent =
+        `Tổng đề xuất xin Văn phòng (${oMonths} tháng, dự phòng +${Math.round(oBuf*100)}%): ${needPaper} thùng Giấy A4 • ${needInk} hộp Mực in (${needCodes} mã).`;
+
+      // B. NYP purchasing forecast (13 direct / ~25 common space)
+      const nMonths = Number(document.getElementById('fcNypMonths').value) || 3;
+      const nOnlyNeed = document.getElementById('fcNypOnlyNeed').checked;
+      const nypItems = inventory.filter(i => i.category === 'Nhu yếu phẩm');
+      const nRows = nypItems.map(it => {
+        const meta = NYP_FORECAST_META[it.id] || { scope: '25', base69Month: 1.0 };
+        const ratio = meta.scope === '13' ? (13 / 69) : (25 / 69);
+        const estMonth = Math.max(0.2, meta.base69Month * ratio);
+        const demand = Math.ceil(estMonth * nMonths);
+        const autoBuy = Math.max(0, demand - Number(it.stock || 0));
+        const finalBuy = fcNypOverrides[it.id] !== undefined ? fcNypOverrides[it.id] : autoBuy;
+        return { it, scope: meta.scope, estMonth, demand, finalBuy };
+      });
+      window._lastFcNyp = nRows;
+      const nVisible = nOnlyNeed ? nRows.filter(r => r.finalBuy > 0) : nRows;
+      const nTbody = document.getElementById('fcNypTableBody');
+      nTbody.innerHTML = nVisible.length ? nVisible.map(({ it, scope, estMonth, demand, finalBuy }) => `
+        <tr class="hover:bg-slate-50/80 ${finalBuy > 0 ? 'bg-emerald-50/30' : ''}">
+          <td class="px-4 py-2 font-semibold text-slate-800">${escapeHtml(it.name)}</td>
+          <td class="px-4 py-2"><span class="badge ${scope === '13' ? 'badge-paper' : 'badge-nyp'}">${scope === '13' ? '13 người' : '~25 chung'}</span></td>
+          <td class="px-4 py-2 text-xs text-slate-600">${escapeHtml(it.unit)}</td>
+          <td class="px-4 py-2 text-right text-xs text-slate-500">${estMonth.toFixed(1)}</td>
+          <td class="px-4 py-2 text-right font-medium text-slate-700">${demand}</td>
+          <td class="px-4 py-2 text-right font-bold ${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock}</td>
+          <td class="px-4 py-2 text-right">
+            <input type="number" min="0" value="${finalBuy}" data-fc-nyp-id="${it.id}" class="w-20 px-2 py-1 text-right text-xs font-bold border ${finalBuy > 0 ? 'border-emerald-400 text-emerald-900 bg-white' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Toàn bộ nhu yếu phẩm hiện có đủ dùng cho kỳ dự trù này!</td></tr>';
+
+      nTbody.querySelectorAll('[data-fc-nyp-id]').forEach(inp => {
+        inp.addEventListener('change', e => {
+          fcNypOverrides[e.target.dataset.fcNypId] = Math.max(0, parseInt(e.target.value, 10) || 0);
+          renderForecasts();
+        });
+      });
+
+      const nypBuyCount = nRows.filter(r => r.finalBuy > 0).length;
+      document.getElementById('fcNypSummary').textContent =
+        `Tổng mặt hàng NYP cần mua trong ${nMonths} tháng tới: ${nypBuyCount} / ${nRows.length} mục.`;
+    }
+
+    function downloadTsvAsCsv(filename, header, rows) {
+      const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+        function renderReportTable() {
       const period = document.getElementById('repPeriod').value;
       const includeExtras = document.getElementById('repIncludeExtras').checked;
       const items = inventory.filter(i => includeExtras ? true : (i.category === 'Giấy in' || i.category === 'Mực in'));
@@ -2080,16 +2391,18 @@ function doPost(e) {
           if (syncEl) syncEl.textContent = `Đồng bộ lúc ${nowStr}`;
           if (!silent) showToast(`Đã đồng bộ ${requests.length} phiếu từ Google Sheet`);
           else if (trulyNewPending > 0) showToast(`Có ${trulyNewPending} phiếu nhận mới qua QR!`);
-          // Thử cập nhật lại các phiếu đã duyệt cục bộ nhưng Sheet vẫn đang ghi Chờ duyệt
-          if (staleToPush.length) {
-            staleToPush.forEach(item => {
-              fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'updateStatus', id: item.id, code: item.code, status: item.status })
-              }).catch(() => {});
-            });
-          }
+          // Thử cập nhật lại tối đa 1 lần mỗi phiên cho phiếu đã duyệt cục bộ nhưng Sheet còn kẹt Chờ duyệt
+          if (!window._stalePushedIds) window._stalePushedIds = new Set();
+          staleToPush.forEach(item => {
+            const pk = String(item.id || item.code);
+            if (!pk || window._stalePushedIds.has(pk)) return;
+            window._stalePushedIds.add(pk);
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'updateStatus', id: item.id, code: item.code, status: item.status })
+            }).catch(() => {});
+          });
         }
       } catch (e) {
         if (!silent) showToast('Không thể đồng bộ Google Sheet (kiểm tra quyền Anyone)');
@@ -2300,6 +2613,11 @@ function doPost(e) {
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.querySelectorAll('.sub-tab-btn').forEach(btn => btn.addEventListener('click', () => setIssuanceSubTab(btn.dataset.sub)));
     document.querySelectorAll('[data-goto-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab, btn.dataset.gotoSub)));
+    document.querySelectorAll('[data-goto-low]').forEach(btn => btn.addEventListener('click', () => {
+      invGroupFilter = 'low';
+      renderInventoryTable();
+      switchTab('inventory');
+    }));
     document.querySelectorAll('#invGroupPills [data-inv-group]').forEach(btn => {
       btn.addEventListener('click', () => {
         invGroupFilter = btn.dataset.invGroup;
@@ -2331,6 +2649,41 @@ function doPost(e) {
     document.getElementById('searchInventory').addEventListener('input', renderInventoryTable);
     document.getElementById('repPeriod').addEventListener('change', renderReportTable);
     document.getElementById('repIncludeExtras').addEventListener('change', renderReportTable);
+    document.querySelectorAll('.rep-sub-btn').forEach(btn => btn.addEventListener('click', () => setReportSubTab(btn.dataset.repSub)));
+    ['fcOfficeMonths','fcOfficeBuffer','fcOfficeOnlyNeed'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        if (id !== 'fcOfficeOnlyNeed') Object.keys(fcOfficeOverrides).forEach(k => delete fcOfficeOverrides[k]);
+        renderForecasts();
+      });
+    });
+    ['fcNypMonths','fcNypOnlyNeed'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        if (id !== 'fcNypOnlyNeed') Object.keys(fcNypOverrides).forEach(k => delete fcNypOverrides[k]);
+        renderForecasts();
+      });
+    });
+    document.getElementById('btnCopyFcOffice').addEventListener('click', () => {
+      const rows = (window._lastFcOffice || []).filter(r => r.finalReq > 0);
+      const tsv = ['Mặt hàng\tNhóm\tĐVT\tTồn kho\tSL xin cấp', ...rows.map(r => [r.it.name, r.it.category, r.it.unit, r.it.stock, r.finalReq].join('\t'))].join('\n');
+      copyTextSafe(tsv, `Đã copy ${rows.length} dòng dự trù Giấy/Mực (dán vào Word/Excel)`);
+    });
+    document.getElementById('btnExportFcOfficeCsv').addEventListener('click', () => {
+      const m = document.getElementById('fcOfficeMonths').value;
+      const rows = (window._lastFcOffice || []).map(r => [r.it.name, r.it.category, r.it.unit, r.avgMonth.toFixed(1), r.demand, r.it.stock, r.finalReq]);
+      downloadTsvAsCsv(`Du_tru_giay_muc_${m}_thang.csv`, ['Mat hang','Nhom','DVT','TB thang','Nhu cau ky','Ton kho','SL xin cap'], rows);
+      showToast('Đã xuất CSV dự trù Giấy in & Mực in');
+    });
+    document.getElementById('btnCopyFcNyp').addEventListener('click', () => {
+      const rows = (window._lastFcNyp || []).filter(r => r.finalBuy > 0);
+      const tsv = ['Mặt hàng NYP\tPhạm vi\tĐVT\tTồn kho\tSL cần mua', ...rows.map(r => [r.it.name, r.scope === '13' ? '13 người' : '~25 chung', r.it.unit, r.it.stock, r.finalBuy].join('\t'))].join('\n');
+      copyTextSafe(tsv, `Đã copy ${rows.length} mục NYP cần mua (dán vào Word/Excel)`);
+    });
+    document.getElementById('btnExportFcNypCsv').addEventListener('click', () => {
+      const m = document.getElementById('fcNypMonths').value;
+      const rows = (window._lastFcNyp || []).map(r => [r.it.name, r.scope === '13' ? '13 người' : '~25 chung', r.it.unit, r.estMonth.toFixed(1), r.demand, r.it.stock, r.finalBuy]);
+      downloadTsvAsCsv(`Du_tru_mua_NYP_${m}_thang.csv`, ['Mat hang NYP','Pham vi','DVT','Uoc tinh thang','Nhu cau ky','Ton kho','SL can mua'], rows);
+      showToast('Đã xuất CSV dự trù mua sắm Nhu yếu phẩm');
+    });
 
     document.getElementById('btnCopyReport').addEventListener('click', () => {
       const rows = window._lastReportRows || [];
@@ -2543,12 +2896,16 @@ function doPost(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSubmitPortal');
       btn.disabled = true;
-      const nextNum = requests.length + 1;
       savePortalProfile();
       const now = new Date();
+      const _dd = String(now.getDate()).padStart(2, '0');
+      const _mm = String(now.getMonth() + 1).padStart(2, '0');
+      const _hh = String(now.getHours()).padStart(2, '0');
+      const _mi = String(now.getMinutes()).padStart(2, '0');
+      const _rnd = String(Math.floor(10 + Math.random() * 90));
       const rec = {
         id: Date.now(),
-        code: `YC-2027-${String(nextNum).padStart(3, '0')}`,
+        code: `YC-${_dd}${_mm}-${_hh}${_mi}-${_rnd}`,
         date: now.toISOString().slice(0, 10),
         timestamp: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }),
         dept: document.getElementById('reqDept').value,
