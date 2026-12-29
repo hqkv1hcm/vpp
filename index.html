@@ -60,7 +60,17 @@
     @media print {
       .no-print { display: none !important; }
     }
+    html.portal-mode #adminHeader,
+    html.portal-mode #adminMain,
+    html.portal-mode #adminFooter { display: none !important; }
+    html.portal-mode #requestPortal { display: flex !important; }
+    html.portal-mode-strict #btnExitPortal { display: none !important; }
   </style>
+  <script>
+    if (new URLSearchParams(window.location.search).get('mode') === 'request') {
+      document.documentElement.classList.add('portal-mode', 'portal-mode-strict');
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -149,7 +159,7 @@
   </div>
 
   <!-- Compact Single-Row Header -->
-  <header class="bg-[#0f2d59] text-white shadow-sm sticky top-0 z-30 no-print">
+  <header id="adminHeader" class="bg-[#0f2d59] text-white shadow-sm sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 overflow-x-auto">
       <!-- Brand -->
       <div class="flex items-center gap-2 shrink-0">
@@ -198,7 +208,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 space-y-5">
+  <main id="adminMain" class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 space-y-5">
 
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="tab-panel space-y-6">
@@ -498,7 +508,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 no-print border-t border-slate-200/80">
+  <footer id="adminFooter" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 no-print border-t border-slate-200/80">
     <span>Dữ liệu khởi tạo từ sổ tay cấp phát năm 2026 (06/01 – 28/12/2026) • Hải quan cửa khẩu cảng Sài Gòn khu vực 4</span>
     <span>Mọi thao tác thêm/sửa/xóa tự động lưu trên trình duyệt</span>
   </footer>
@@ -1376,24 +1386,27 @@ function doPost(e) {
 
     function setPortalMode(enabled) {
       const portal = document.getElementById('requestPortal');
-      const header = document.querySelector('header');
-      const main = document.querySelector('main');
-      const footer = document.querySelector('footer');
+      const header = document.getElementById('adminHeader');
+      const main = document.getElementById('adminMain');
+      const footer = document.getElementById('adminFooter');
+      document.documentElement.classList.toggle('portal-mode', enabled);
       if (enabled) {
         populatePortalItems();
         document.getElementById('portalForm').classList.remove('hidden');
         document.getElementById('portalSuccess').classList.add('hidden');
         portal.classList.remove('hidden');
         portal.classList.add('flex');
-        header.classList.add('hidden');
-        main.classList.add('hidden');
-        footer.classList.add('hidden');
+        if (header) header.classList.add('hidden');
+        if (main) main.classList.add('hidden');
+        if (footer) footer.classList.add('hidden');
+        window.scrollTo(0, 0);
       } else {
+        document.documentElement.classList.remove('portal-mode-strict');
         portal.classList.add('hidden');
         portal.classList.remove('flex');
-        header.classList.remove('hidden');
-        main.classList.remove('hidden');
-        footer.classList.remove('hidden');
+        if (header) header.classList.remove('hidden');
+        if (main) main.classList.remove('hidden');
+        if (footer) footer.classList.remove('hidden');
       }
       if (window.lucide) lucide.createIcons();
     }
