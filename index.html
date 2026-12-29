@@ -1075,7 +1075,7 @@ function doPost(e) {
     const STORAGE_KEY_GAS = 'kv4_vpp_gas_url_v1';
     const STORAGE_KEY_PORTAL_PROFILE = 'kv4_vpp_portal_profile_v1';
     // Dán URL Google Apps Script (/exec) vào đây để MỌI điện thoại quét QR tự gửi về Google Sheet:
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPVXv6BnUYdAz4xdWNmsWD7fY9iA7-DJwPGioAekwwDa_yg0N7xKVMzzXZEtVDZDyw2Q/exec';
+    const DEFAULT_GAS_URL = '';
     function getActiveGasUrl() { return (gasUrl || DEFAULT_GAS_URL || '').trim(); }
 
     const INITIAL_LOGS = [
@@ -1296,6 +1296,19 @@ function doPost(e) {
       if (s.includes('53a')) return '53A';
       if (s.includes('500')) return 'Sharp Mx-500AT';
       return 'Chưa ghi mã';
+    }
+
+    function findMatchingInv(category, itemName, invId) {
+      if (invId) {
+        const byId = inventory.find(i => i.id === invId);
+        if (byId) return byId;
+      }
+      if (category === 'Giấy in') return inventory.find(i => i.category === 'Giấy in');
+      const byNorm = inventory.find(i => i.category === category && itemMatchesLog(i, itemName));
+      if (byNorm) return byNorm;
+      const firstTok = String(itemName || '').toLowerCase().split(' ')[0];
+      if (!firstTok) return null;
+      return inventory.find(i => i.category === category && i.name.toLowerCase().includes(firstTok));
     }
 
     function itemMatchesLog(invItem, logItem) {
@@ -1825,10 +1838,20 @@ function doPost(e) {
     }
 
     function deleteLog(id) {
-      logs = logs.filter(l => l.id !== id);
+      const l = logs.find(x => x.id === id);
+      if (!l) return;
+      let refunded = '';
+      if (Number(l.qty) > 0) {
+        const inv = findMatchingInv(l.category, l.item, l.invId);
+        if (inv) {
+          inv.stock = Number(inv.stock) + Number(l.qty);
+          refunded = ` và hoàn lại +${l.qty} ${inv.unit} vào tồn kho (${inv.name})`;
+        }
+      }
+      logs = logs.filter(x => x.id !== id);
       saveState();
       renderAll();
-      showToast('Đã xóa dòng cấp phát');
+      showToast(`Đã xóa dòng cấp phát${refunded}`);
     }
 
     function openReceiptModal() {
@@ -1956,12 +1979,13 @@ function doPost(e) {
     async function approveRequest(id) {
       const r = requests.find(x => x.id === id);
       if (!r || r.status !== 'Chờ duyệt') return;
-      const invMatch = inventory.find(i => i.category === r.category && i.name.toLowerCase().includes(String(r.item || '').toLowerCase().split(' ')[0]));
+      const invMatch = findMatchingInv(r.category, r.item);
       if (invMatch) invMatch.stock = Math.max(0, Number(invMatch.stock) - Number(r.qty));
       logs.push({
         id: Date.now(), date: new Date().toISOString().slice(0, 10),
         dept: r.dept, subDept: r.subDept || '', category: r.category,
         item: r.item, qty: Number(r.qty), unit: r.unit, person: r.person,
+        invId: invMatch ? invMatch.id : '',
         signature: r.signature || '',
         note: `Duyệt từ ${r.code}${r.note ? ' • ' + r.note : ''}`
       });
@@ -1969,10 +1993,19 @@ function doPost(e) {
       saveState();
       renderAll();
       const _u = getActiveGasUrl();
+      let sheetOk = !_u;
       if (_u) {
-        try { await fetch(_u, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Đã duyệt' }) }); } catch (e) {}
+        window._syncPausedUntil = Date.now() + 5000;
+        try {
+          const resp = await fetch(_u, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Đã duyệt' })
+          });
+          sheetOk = resp.ok;
+        } catch (e) { sheetOk = false; }
       }
-      showToast(`Đã duyệt ${r.code} và trừ tồn kho`);
+      showToast(sheetOk ? `Đã duyệt ${r.code} và trừ tồn kho` : `Đã duyệt ${r.code} cục bộ (Google Sheet chưa nhận — hãy cập nhật lại mã Apps Script mới)`);
     }
 
     async function rejectRequest(id) {
@@ -1982,37 +2015,81 @@ function doPost(e) {
       saveState();
       renderAll();
       const _u = getActiveGasUrl();
+      let sheetOk = !_u;
       if (_u) {
-        try { await fetch(_u, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Từ chối' }) }); } catch (e) {}
+        window._syncPausedUntil = Date.now() + 5000;
+        try {
+          const resp = await fetch(_u, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Từ chối' })
+          });
+          sheetOk = resp.ok;
+        } catch (e) { sheetOk = false; }
       }
-      showToast(`Đã từ chối phiếu ${r.code}`);
+      showToast(sheetOk ? `Đã từ chối phiếu ${r.code}` : `Đã từ chối ${r.code} cục bộ (Google Sheet chưa nhận)`);
     }
 
     async function syncFromGas(silent = false) {
       const url = getActiveGasUrl();
       if (!url) { if (!silent) showToast('Chưa cấu hình Google Sheet URL'); return; }
+      if (silent && window._syncPausedUntil && Date.now() < window._syncPausedUntil) return;
       try {
         const res = await fetch(url, { cache: 'no-store' });
         const json = await res.json();
         const rawRows = Array.isArray(json.rows) ? json.rows : (Array.isArray(json.data) ? json.data : null);
         if (rawRows) {
-          const prevPending = requests.filter(r => r.status === 'Chờ duyệt').length;
-          requests = rawRows.map(x => ({
-            id: Number(x.id) || Date.now(), code: x.code || '', date: String(x.date || '').slice(0,10),
-            timestamp: x.timestamp || '', dept: x.dept || '', subDept: x.subDept || '',
-            category: x.category || 'Giấy in', item: x.item || '', qty: Number(x.qty || 1),
-            unit: x.unit || 'Thùng', person: x.person || '', note: x.note || '',
-            status: x.status || 'Chờ duyệt', signature: x.signature || ''
-          }));
+          const prevIds = new Set(requests.map(r => String(r.id)));
+          const localDecided = new Map();
+          requests.forEach(r => {
+            if (r.status === 'Đã duyệt' || r.status === 'Từ chối') {
+              localDecided.set(String(r.id), r.status);
+              if (r.code) localDecided.set('CODE:' + String(r.code), r.status);
+            }
+          });
+          const seen = new Set();
+          const merged = [];
+          const staleToPush = [];
+          rawRows.forEach(x => {
+            const rid = String(x.id || '');
+            const rcode = String(x.code || '');
+            const key = rid || rcode;
+            if (!key || seen.has(key)) return;
+            seen.add(key);
+            const remoteStatus = String(x.status || 'Chờ duyệt').trim() || 'Chờ duyệt';
+            const lockedStatus = localDecided.get(rid) || (rcode ? localDecided.get('CODE:' + rcode) : '');
+            const finalStatus = (remoteStatus === 'Chờ duyệt' && lockedStatus) ? lockedStatus : remoteStatus;
+            if (remoteStatus === 'Chờ duyệt' && lockedStatus) {
+              staleToPush.push({ id: rid, code: rcode, status: lockedStatus });
+            }
+            merged.push({
+              id: Number(x.id) || Date.now(), code: rcode, date: String(x.date || '').slice(0,10),
+              timestamp: x.timestamp || '', dept: x.dept || '', subDept: x.subDept || '',
+              category: x.category || 'Giấy in', item: x.item || '', qty: Number(x.qty || 1),
+              unit: x.unit || 'Thùng', person: x.person || '', note: x.note || '',
+              status: finalStatus, signature: x.signature || ''
+            });
+          });
+          const trulyNewPending = merged.filter(r => r.status === 'Chờ duyệt' && !prevIds.has(String(r.id))).length;
+          requests = merged;
           saveState();
           renderRequestsTable();
           if (window.lucide) lucide.createIcons();
           const nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
           const syncEl = document.getElementById('reqSyncTime');
           if (syncEl) syncEl.textContent = `Đồng bộ lúc ${nowStr}`;
-          const newPending = requests.filter(r => r.status === 'Chờ duyệt').length;
           if (!silent) showToast(`Đã đồng bộ ${requests.length} phiếu từ Google Sheet`);
-          else if (newPending > prevPending) showToast(`Có ${newPending - prevPending} phiếu nhận mới qua QR!`);
+          else if (trulyNewPending > 0) showToast(`Có ${trulyNewPending} phiếu nhận mới qua QR!`);
+          // Thử cập nhật lại các phiếu đã duyệt cục bộ nhưng Sheet vẫn đang ghi Chờ duyệt
+          if (staleToPush.length) {
+            staleToPush.forEach(item => {
+              fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'updateStatus', id: item.id, code: item.code, status: item.status })
+              }).catch(() => {});
+            });
+          }
         }
       } catch (e) {
         if (!silent) showToast('Không thể đồng bộ Google Sheet (kiểm tra quyền Anyone)');
@@ -2311,13 +2388,23 @@ function doPost(e) {
       };
       if (id) {
         const idx = logs.findIndex(x => x.id === Number(id));
-        if (idx >= 0) logs[idx] = obj;
-      } else {
-        logs.push(obj);
-        if (obj.qty > 0) {
-          const inv = inventory.find(i => (obj.category === 'Giấy in' && i.category === 'Giấy in') || (i.category === obj.category && itemMatchesLog(i, obj.item)));
-          if (inv) inv.stock = Math.max(0, Number(inv.stock) - Number(obj.qty));
+        if (idx >= 0) {
+          const prev = logs[idx];
+          const oldInv = findMatchingInv(prev.category, prev.item, prev.invId);
+          if (oldInv && Number(prev.qty) > 0) oldInv.stock = Number(oldInv.stock) + Number(prev.qty);
+          const newInv = findMatchingInv(obj.category, obj.item);
+          if (newInv && Number(obj.qty) > 0) newInv.stock = Math.max(0, Number(newInv.stock) - Number(obj.qty));
+          obj.invId = newInv ? newInv.id : '';
+          obj.signature = prev.signature || '';
+          logs[idx] = obj;
         }
+      } else {
+        const inv = obj.qty > 0 ? findMatchingInv(obj.category, obj.item) : null;
+        if (inv) {
+          inv.stock = Math.max(0, Number(inv.stock) - Number(obj.qty));
+          obj.invId = inv.id;
+        }
+        logs.push(obj);
       }
       saveState();
       closeLogModal();
