@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quản Lý VPP, Giấy In &amp; Mực In — HQCK Cảng Sài Gòn KV4</title>
+  <meta name="theme-color" content="#0f2d59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="VPP KV4" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f2d59'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='Arial,sans-serif' font-size='48' font-weight='700' fill='%235eead4'%3EVPP%3C/text%3E%3Ctext x='90' y='126' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='600' fill='%23ffffff'%3EKV4%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Qu%E1%BA%A3n%20L%C3%BD%20VPP%20KV4%22%2C%22short_name%22%3A%22VPP%20KV4%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f1f5f9%22%2C%22theme_color%22%3A%22%230f2d59%22%2C%22start_url%22%3A%22.%22%7D" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -487,6 +494,9 @@
             </button>
             <button id="btnOpenGasModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1.5">
               <i data-lucide="settings" class="w-3.5 h-3.5"></i> Cài đặt Google Sheet
+            </button>
+            <button id="btnEnableNotify" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 inline-flex items-center gap-1.5">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i> <span id="notifyBtnLabel">Bật báo chuông</span>
             </button>
             <button id="btnSyncGas" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 inline-flex items-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đồng bộ
@@ -1123,6 +1133,8 @@ function doPost(e) {
   if (body.action === 'create') {
     var r = body.record;
     sh.appendRow([r.id,r.code,r.date,r.timestamp||'',r.dept,r.subDept||'',r.category,r.item,r.qty,r.unit,r.person,r.note||'',r.status,r.signature||'']);
+    // Tùy chọn báo ngay về iPhone kể cả khi khóa màn hình: thay email của bạn bên dưới (xóa dấu // đầu dòng)
+    MailApp.sendEmail('hqkv4hcm@gmail.com', '[VPP KV4] Phiếu mới ' + r.code + ' - ' + r.dept, r.person + ' (' + r.dept + ') xin ' + r.qty + ' ' + r.unit + ' ' + r.item + (r.note ? '\nGhi chú: ' + r.note : ''));
   } else if (body.action === 'updateStatus' || body.action === 'status') {
     var vals = sh.getDataRange().getValues();
     var headers = vals[0];
@@ -1380,7 +1392,56 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    function showToast(msg) {
+    const BASE_TITLE = 'Quản Lý VPP, Giấy In & Mực In — HQCK Cảng Sài Gòn KV4';
+    const STORAGE_KEY_NOTIFY = 'kv4_vpp_notify_on_v1';
+    let notifyEnabled = false;
+    try { notifyEnabled = localStorage.getItem(STORAGE_KEY_NOTIFY) === '1'; } catch (e) {}
+
+    function updateAppBadge(pendingCount) {
+      document.title = pendingCount > 0 ? `(${pendingCount}) VPP KV4` : BASE_TITLE;
+      if ('setAppBadge' in navigator) {
+        if (pendingCount > 0) navigator.setAppBadge(pendingCount).catch(() => {});
+        else if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
+      }
+      const lbl = document.getElementById('notifyBtnLabel');
+      if (lbl) lbl.textContent = notifyEnabled ? 'Đang bật báo' : 'Bật báo chuông';
+    }
+
+    function playNewReqChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.28);
+        });
+      } catch (e) {}
+    }
+
+    function notifyNewRequests(count) {
+      if (!notifyEnabled || count <= 0) return;
+      playNewReqChime();
+      if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Phiếu nhận VPP mới', {
+            body: `Có ${count} phiếu nhận giấy in / mực in đang chờ xác nhận.`,
+            tag: 'vpp-kv4-new-req'
+          });
+        } catch (e) {}
+      }
+    }
+
+        function showToast(msg) {
       const t = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
       t.classList.remove('hidden');
@@ -2236,6 +2297,7 @@ function doPost(e) {
         navBadge.textContent = String(pendingCount);
         navBadge.classList.toggle('hidden', pendingCount === 0);
       }
+      updateAppBadge(pendingCount);
       const subBadge = document.getElementById('subReqBadge');
       if (subBadge) subBadge.textContent = String(pendingCount);
       const countEl = document.getElementById('reqCountLabel');
@@ -2390,7 +2452,7 @@ function doPost(e) {
           const syncEl = document.getElementById('reqSyncTime');
           if (syncEl) syncEl.textContent = `Đồng bộ lúc ${nowStr}`;
           if (!silent) showToast(`Đã đồng bộ ${requests.length} phiếu từ Google Sheet`);
-          else if (trulyNewPending > 0) showToast(`Có ${trulyNewPending} phiếu nhận mới qua QR!`);
+          else if (trulyNewPending > 0) { showToast(`Có ${trulyNewPending} phiếu nhận mới qua QR!`); notifyNewRequests(trulyNewPending); }
           // Thử cập nhật lại tối đa 1 lần mỗi phiên cho phiếu đã duyệt cục bộ nhưng Sheet còn kẹt Chờ duyệt
           if (!window._stalePushedIds) window._stalePushedIds = new Set();
           staleToPush.forEach(item => {
@@ -2834,6 +2896,23 @@ function doPost(e) {
     document.getElementById('btnCopyReqLink').addEventListener('click', () => {
       const base = window.location.href.split('?')[0].split('#')[0];
       copyTextSafe(base + '?mode=request', 'Đã copy link ?mode=request gửi các bộ phận');
+    });
+    document.getElementById('btnEnableNotify').addEventListener('click', async () => {
+      if (!notifyEnabled) {
+        notifyEnabled = true;
+        try { localStorage.setItem(STORAGE_KEY_NOTIFY, '1'); } catch (e) {}
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (e) {}
+        }
+        playNewReqChime();
+        updateAppBadge(requests.filter(r => r.status === 'Chờ duyệt').length);
+        showToast('Đã bật báo chuông & badge số đỏ khi có phiếu mới');
+      } else {
+        notifyEnabled = false;
+        try { localStorage.setItem(STORAGE_KEY_NOTIFY, '0'); } catch (e) {}
+        updateAppBadge(requests.filter(r => r.status === 'Chờ duyệt').length);
+        showToast('Đã tắt chuông báo phiếu mới');
+      }
     });
     document.getElementById('btnSyncGas').addEventListener('click', () => syncFromGas(false));
     document.getElementById('btnClearSig').addEventListener('click', initSignaturePad);
