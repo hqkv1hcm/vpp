@@ -1075,7 +1075,7 @@ function doPost(e) {
     const STORAGE_KEY_GAS = 'kv4_vpp_gas_url_v1';
     const STORAGE_KEY_PORTAL_PROFILE = 'kv4_vpp_portal_profile_v1';
     // Dán URL Google Apps Script (/exec) vào đây để MỌI điện thoại quét QR tự gửi về Google Sheet:
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPVXv6BnUYdAz4xdWNmsWD7fY9iA7-DJwPGioAekwwDa_yg0N7xKVMzzXZEtVDZDyw2Q/exec';
+    const DEFAULT_GAS_URL = '';
     function getActiveGasUrl() { return (gasUrl || DEFAULT_GAS_URL || '').trim(); }
 
     const INITIAL_LOGS = [
