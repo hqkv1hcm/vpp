@@ -108,7 +108,8 @@
     html.portal-mode-strict #btnExitPortal { display: none !important; }
   </style>
   <script>
-    if (new URLSearchParams(window.location.search).get('mode') === 'request') {
+    const _m = new URLSearchParams(window.location.search).get('mode');
+    if (_m === 'request' || _m === 'pickup') {
       document.documentElement.classList.add('portal-mode', 'portal-mode-strict');
     }
   </script>
@@ -178,6 +179,17 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Mục đích / Ghi chú</label>
             <input id="reqNote" type="text" placeholder="VD: In thông báo nợ, máy in phòng A..." class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Chữ ký người nhận (ký trực tiếp trên màn hình)</label>
+              <button type="button" id="btnClearSig" class="text-[11px] font-medium text-rose-600 hover:underline">Ký lại</button>
+            </div>
+            <div class="rounded-lg border-2 border-dashed border-slate-300 bg-white overflow-hidden relative">
+              <canvas id="sigCanvas" class="w-full h-32 block cursor-crosshair" style="touch-action: none;"></canvas>
+              <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">Dùng ngón tay hoặc chuột ký tại đây</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">Tự ghi nhớ Bộ phận &amp; Họ tên cho lần quét QR tiếp theo.</p>
           </div>
           <button id="btnSubmitPortal" type="submit" class="w-full py-3 rounded-xl bg-[#0f2d59] hover:bg-[#163d75] text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2">
             <i data-lucide="send" class="w-4 h-4"></i> Gửi yêu cầu cấp phát
@@ -450,6 +462,9 @@
             <p class="text-xs text-slate-600">Gửi link này để các bộ phận tự điền yêu cầu. Mở link sẽ <strong>chỉ hiển thị form đăng ký</strong>, không hiện số liệu thống kê.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnOpenQrModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 inline-flex items-center gap-1.5">
+              <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Mã QR dán kho
+            </button>
             <button id="btnCopyReqLink" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2d59] hover:bg-[#163d75] text-white inline-flex items-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy link
             </button>
@@ -471,7 +486,10 @@
               <h3 class="text-sm font-bold text-slate-800">Danh sách phiếu đăng ký</h3>
               <span id="reqCountLabel" class="text-xs text-slate-500">0 chờ duyệt / 0 tổng</span>
             </div>
-            <span id="gasStatusBadge" class="badge badge-warn">Chưa kết nối Google Sheet (lưu tạm cục bộ)</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="reqSyncTime" class="text-[11px] text-slate-400"></span>
+              <span id="gasStatusBadge" class="badge badge-warn">Chưa kết nối Google Sheet (lưu tạm cục bộ)</span>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -948,7 +966,7 @@
   var sh = ss.getSheetByName('Yeu_Cau');
   if (!sh) {
     sh = ss.insertSheet('Yeu_Cau');
-    sh.appendRow(['id','code','date','dept','subDept','category','item','qty','unit','person','note','status']);
+    sh.appendRow(['id','code','date','timestamp','dept','subDept','category','item','qty','unit','person','note','status','signature']);
   }
   return sh;
 }
@@ -961,7 +979,7 @@ function doGet() {
     headers.forEach(function(h, i) { obj[h] = r[i]; });
     return obj;
   });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, data: data }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, rows: data, data: data }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 function doPost(e) {
@@ -969,12 +987,15 @@ function doPost(e) {
   var sh = getSheet_();
   if (body.action === 'create') {
     var r = body.record;
-    sh.appendRow([r.id,r.code,r.date,r.dept,r.subDept,r.category,r.item,r.qty,r.unit,r.person,r.note,r.status]);
-  } else if (body.action === 'status') {
+    sh.appendRow([r.id,r.code,r.date,r.timestamp||'',r.dept,r.subDept||'',r.category,r.item,r.qty,r.unit,r.person,r.note||'',r.status,r.signature||'']);
+  } else if (body.action === 'updateStatus' || body.action === 'status') {
     var vals = sh.getDataRange().getValues();
+    var headers = vals[0];
+    var stCol = headers.indexOf('status') + 1;
+    if (stCol &lt; 1) stCol = 13;
     for (var i = 1; i &lt; vals.length; i++) {
-      if (String(vals[i][0]) === String(body.id)) {
-        sh.getRange(i + 1, 12).setValue(body.status);
+      if (String(vals[i][0]) === String(body.id) || String(vals[i][1]) === String(body.code || '')) {
+        sh.getRange(i + 1, stCol).setValue(body.status);
         break;
       }
     }
@@ -984,6 +1005,58 @@ function doPost(e) {
 }</pre>
           <p class="text-xs text-slate-500">Khi Deploy: chọn loại <strong>Web app</strong> → Execute as <strong>Me</strong> → Who has access: <strong>Anyone</strong>.</p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Poster Mã QR dán tại kho -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#0f2d59] text-white flex items-center justify-between no-print">
+        <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="qr-code" class="w-4 h-4 text-amber-300"></i> Poster Mã QR nhận Giấy in &amp; Mực in</h3>
+        <button id="btnCloseQrModal" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="no-print space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600">Đường dẫn đích của mã QR</label>
+          <input id="qrUrlInput" type="url" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p class="text-[11px] text-slate-400">Để mọi điện thoại gửi thẳng về máy bạn, hãy dán URL Google Apps Script vào <code>DEFAULT_GAS_URL</code> trong mã nguồn <code>index.html</code> trên GitHub.</p>
+        </div>
+        <div id="qrPosterArea" class="border-2 border-[#0f2d59] rounded-2xl p-5 text-center space-y-3 bg-white">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hải quan cửa khẩu cảng Sài Gòn khu vực 4</div>
+          <h4 class="text-base font-extrabold text-[#0f2d59] leading-tight">QUÉT MÃ NHẬN<br/>GIẤY IN &amp; MỰC IN</h4>
+          <div class="mx-auto w-48 h-48 p-2 rounded-xl border border-slate-200 bg-white flex items-center justify-center">
+            <img id="qrPosterImg" alt="Mã QR đăng ký nhận giấy in và mực in" class="w-44 h-44 object-contain" />
+          </div>
+          <div class="text-xs text-slate-600 space-y-0.5 text-left bg-slate-50 rounded-lg p-3 border border-slate-100">
+            <p><strong>1.</strong> Mở Camera / Zalo quét mã QR phía trên.</p>
+            <p><strong>2.</strong> Chọn bộ phận, loại vật tư, số lượng &amp; tên.</p>
+            <p><strong>3.</strong> Ký tên trên màn hình &amp; bấm <strong>Gửi yêu cầu</strong>.</p>
+          </div>
+          <p id="qrUrlCaption" class="text-[10px] text-slate-400 break-all"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2 no-print">
+          <button id="btnCopyQrUrl" class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">Copy link</button>
+          <button id="btnPrintQrPoster" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0f2d59] hover:bg-[#1a417a] text-white inline-flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> In poster (A5/A4)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Phóng to Chữ ký -->
+  <div id="sigViewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f2d59] text-white flex items-center justify-between">
+        <h3 id="sigViewTitle" class="text-sm font-bold">Chữ ký người nhận</h3>
+        <button id="btnCloseSigView" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 text-center space-y-2 bg-slate-50">
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <img id="sigViewImg" alt="Chữ ký người nhận" class="max-h-48 mx-auto object-contain" />
+        </div>
+        <p id="sigViewMeta" class="text-xs text-slate-500"></p>
       </div>
     </div>
   </div>
@@ -1000,6 +1073,10 @@ function doPost(e) {
     const STORAGE_KEY_REC = 'kv4_vpp_receipts_v1';
     const STORAGE_KEY_REQ = 'kv4_vpp_requests_v1';
     const STORAGE_KEY_GAS = 'kv4_vpp_gas_url_v1';
+    const STORAGE_KEY_PORTAL_PROFILE = 'kv4_vpp_portal_profile_v1';
+    // Dán URL Google Apps Script (/exec) vào đây để MỌI điện thoại quét QR tự gửi về Google Sheet:
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPVXv6BnUYdAz4xdWNmsWD7fY9iA7-DJwPGioAekwwDa_yg0N7xKVMzzXZEtVDZDyw2Q/exec';
+    function getActiveGasUrl() { return (gasUrl || DEFAULT_GAS_URL || '').trim(); }
 
     const INITIAL_LOGS = [
       { id: 1, date: '2026-01-06', dept: 'GSKS', subDept: 'HGS', category: 'Mực in', item: '26A', qty: 1, unit: 'Hộp', note: '' },
@@ -1490,7 +1567,10 @@ function doPost(e) {
           <td class="px-4 py-2.5">${qtyBadge(l.category, l.qty)}</td>
           <td class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(l.item)}</td>
           <td class="px-4 py-2.5 text-right font-semibold whitespace-nowrap ${l.qty < 0 ? 'text-amber-700' : 'text-slate-900'}">${l.qty} <span class="text-xs font-normal text-slate-500">${escapeHtml(l.unit)}</span></td>
-          <td class="px-4 py-2.5 text-slate-600 text-xs">${escapeHtml(l.person || '—')}</td>
+          <td class="px-4 py-2.5 text-slate-600 text-xs">
+            <div>${escapeHtml(l.person || '—')}</div>
+            ${l.signature ? `<button type="button" onclick="openSigView('${escapeHtml(l.person || 'Người nhận')}', '${fmtDate(l.date)}', '${l.id}', 'log')" class="mt-1 inline-block rounded border border-slate-200 bg-white px-1 py-0.5 hover:border-teal-400" title="Bấm để xem chữ ký"><img src="${l.signature}" alt="Ký" class="h-6 max-w-[70px] object-contain" /></button>` : ''}
+          </td>
           <td class="px-4 py-2.5 text-xs text-slate-500 max-w-[180px] truncate" title="${escapeHtml(l.note)}">${escapeHtml(l.note || '—')}</td>
           <td class="px-4 py-2.5 text-right whitespace-nowrap no-print">
             <button onclick="openEditLog(${l.id})" class="p-1 text-slate-500 hover:text-[#0f2d59]" title="Sửa"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -1794,6 +1874,7 @@ function doPost(e) {
       document.documentElement.classList.toggle('portal-mode', enabled);
       if (enabled) {
         populatePortalItems();
+        loadPortalProfile();
         document.getElementById('portalForm').classList.remove('hidden');
         document.getElementById('portalSuccess').classList.add('hidden');
         portal.classList.remove('hidden');
@@ -1810,6 +1891,7 @@ function doPost(e) {
         if (main) main.classList.remove('hidden');
         if (footer) footer.classList.remove('hidden');
       }
+      if (enabled) setTimeout(initSignaturePad, 60);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1826,8 +1908,9 @@ function doPost(e) {
       if (countEl) countEl.textContent = `${pendingCount} chờ duyệt / ${requests.length} tổng`;
       const gasBadge = document.getElementById('gasStatusBadge');
       if (gasBadge) {
-        gasBadge.className = gasUrl ? 'badge badge-ok' : 'badge badge-warn';
-        gasBadge.textContent = gasUrl ? 'Đã kết nối Google Sheet' : 'Chưa kết nối Google Sheet (lưu tạm cục bộ)';
+        const activeUrl = getActiveGasUrl();
+        gasBadge.className = activeUrl ? 'badge badge-ok' : 'badge badge-warn';
+        gasBadge.textContent = activeUrl ? 'Đã kết nối Google Sheet (tự làm mới 15s)' : 'Chưa kết nối Google Sheet (lưu tạm cục bộ)';
       }
       const tbody = document.getElementById('requestsTableBody');
       if (!tbody) return;
@@ -1858,7 +1941,11 @@ function doPost(e) {
             <td class="px-4 py-2.5 text-xs">${catBadge(r.category)} <span class="font-medium text-slate-800 ml-1">${escapeHtml(r.item)}</span></td>
             <td class="px-4 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">${r.qty} <span class="text-xs font-normal text-slate-500">${escapeHtml(r.unit)}</span></td>
             <td class="px-4 py-2.5 text-right whitespace-nowrap">${stockHtml}</td>
-            <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(r.person)}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-600">
+              <div class="font-medium text-slate-800">${escapeHtml(r.person)}</div>
+              ${r.timestamp ? `<div class="text-[10px] text-slate-400">${escapeHtml(r.timestamp)}</div>` : ''}
+              ${r.signature ? `<button type="button" onclick="openSigView('${escapeHtml(r.person)}', '${escapeHtml(r.code)}', '${r.id}', 'req')" class="mt-1 inline-block rounded border border-slate-200 bg-white px-1 py-0.5 hover:border-teal-400" title="Bấm để xem chữ ký"><img src="${r.signature}" alt="Ký" class="h-6 max-w-[70px] object-contain" /></button>` : ''}
+            </td>
             <td class="px-4 py-2.5">${stBadge}</td>
             <td class="px-4 py-2.5 text-right whitespace-nowrap">${actions}</td>
           </tr>
@@ -1875,13 +1962,15 @@ function doPost(e) {
         id: Date.now(), date: new Date().toISOString().slice(0, 10),
         dept: r.dept, subDept: r.subDept || '', category: r.category,
         item: r.item, qty: Number(r.qty), unit: r.unit, person: r.person,
+        signature: r.signature || '',
         note: `Duyệt từ ${r.code}${r.note ? ' • ' + r.note : ''}`
       });
       r.status = 'Đã duyệt';
       saveState();
       renderAll();
-      if (gasUrl) {
-        try { await fetch(gasUrl, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Đã duyệt' }) }); } catch (e) {}
+      const _u = getActiveGasUrl();
+      if (_u) {
+        try { await fetch(_u, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Đã duyệt' }) }); } catch (e) {}
       }
       showToast(`Đã duyệt ${r.code} và trừ tồn kho`);
     }
@@ -1892,31 +1981,145 @@ function doPost(e) {
       r.status = 'Từ chối';
       saveState();
       renderAll();
-      if (gasUrl) {
-        try { await fetch(gasUrl, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Từ chối' }) }); } catch (e) {}
+      const _u = getActiveGasUrl();
+      if (_u) {
+        try { await fetch(_u, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', id: r.id, code: r.code, status: 'Từ chối' }) }); } catch (e) {}
       }
       showToast(`Đã từ chối phiếu ${r.code}`);
     }
 
-    async function syncFromGas() {
-      if (!gasUrl) { showToast('Chưa cấu hình Google Sheet URL'); return; }
+    async function syncFromGas(silent = false) {
+      const url = getActiveGasUrl();
+      if (!url) { if (!silent) showToast('Chưa cấu hình Google Sheet URL'); return; }
       try {
-        const res = await fetch(gasUrl);
+        const res = await fetch(url, { cache: 'no-store' });
         const json = await res.json();
-        if (Array.isArray(json.rows)) {
-          requests = json.rows.map(x => ({
+        const rawRows = Array.isArray(json.rows) ? json.rows : (Array.isArray(json.data) ? json.data : null);
+        if (rawRows) {
+          const prevPending = requests.filter(r => r.status === 'Chờ duyệt').length;
+          requests = rawRows.map(x => ({
             id: Number(x.id) || Date.now(), code: x.code || '', date: String(x.date || '').slice(0,10),
-            dept: x.dept || '', subDept: x.subDept || '', category: x.category || 'Giấy in',
-            item: x.item || '', qty: Number(x.qty || 1), unit: x.unit || 'Thùng',
-            person: x.person || '', note: x.note || '', status: x.status || 'Chờ duyệt'
+            timestamp: x.timestamp || '', dept: x.dept || '', subDept: x.subDept || '',
+            category: x.category || 'Giấy in', item: x.item || '', qty: Number(x.qty || 1),
+            unit: x.unit || 'Thùng', person: x.person || '', note: x.note || '',
+            status: x.status || 'Chờ duyệt', signature: x.signature || ''
           }));
           saveState();
-          renderAll();
-          showToast(`Đã đồng bộ ${requests.length} phiếu từ Google Sheet`);
+          renderRequestsTable();
+          if (window.lucide) lucide.createIcons();
+          const nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+          const syncEl = document.getElementById('reqSyncTime');
+          if (syncEl) syncEl.textContent = `Đồng bộ lúc ${nowStr}`;
+          const newPending = requests.filter(r => r.status === 'Chờ duyệt').length;
+          if (!silent) showToast(`Đã đồng bộ ${requests.length} phiếu từ Google Sheet`);
+          else if (newPending > prevPending) showToast(`Có ${newPending - prevPending} phiếu nhận mới qua QR!`);
         }
       } catch (e) {
-        showToast('Không thể đồng bộ Google Sheet (kiểm tra quyền Anyone)');
+        if (!silent) showToast('Không thể đồng bộ Google Sheet (kiểm tra quyền Anyone)');
       }
+    }
+
+    // Touch Signature Pad helpers
+    let sigHasInk = false;
+    let sigDrawing = false;
+    function initSignaturePad() {
+      const canvas = document.getElementById('sigCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(260, Math.round(rect.width || 320));
+      const h = Math.max(120, Math.round(rect.height || 128));
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#0f2d59';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      sigHasInk = false;
+      const ph = document.getElementById('sigPlaceholder');
+      if (ph) ph.classList.remove('hidden');
+
+      if (canvas.dataset.bound) return;
+      canvas.dataset.bound = '1';
+      const getPos = e => {
+        const r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+      };
+      canvas.addEventListener('pointerdown', e => {
+        sigDrawing = true;
+        sigHasInk = true;
+        const ph2 = document.getElementById('sigPlaceholder');
+        if (ph2) ph2.classList.add('hidden');
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getPos(e);
+        const c = canvas.getContext('2d');
+        c.beginPath();
+        c.moveTo(pos.x, pos.y);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!sigDrawing) return;
+        const pos = getPos(e);
+        const c = canvas.getContext('2d');
+        c.lineTo(pos.x, pos.y);
+        c.stroke();
+      });
+      const endDraw = () => { sigDrawing = false; };
+      canvas.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('pointercancel', endDraw);
+      canvas.addEventListener('pointerleave', endDraw);
+    }
+
+    function getSignatureDataUrl() {
+      const canvas = document.getElementById('sigCanvas');
+      if (!canvas || !sigHasInk) return '';
+      const out = document.createElement('canvas');
+      const targetW = 300;
+      const scale = targetW / canvas.width;
+      out.width = targetW;
+      out.height = Math.round(canvas.height * scale);
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, 0, out.width, out.height);
+      return out.toDataURL('image/png', 0.7);
+    }
+
+    function openSigView(title, meta, id, type) {
+      const item = type === 'req' ? requests.find(x => String(x.id) === String(id)) : logs.find(x => String(x.id) === String(id));
+      if (!item || !item.signature) return;
+      document.getElementById('sigViewTitle').textContent = `Chữ ký: ${title}`;
+      document.getElementById('sigViewMeta').textContent = meta;
+      document.getElementById('sigViewImg').src = item.signature;
+      document.getElementById('sigViewModal').classList.remove('hidden');
+      document.getElementById('sigViewModal').classList.add('flex');
+    }
+
+    function loadPortalProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(STORAGE_KEY_PORTAL_PROFILE) || '{}');
+        if (p.dept) document.getElementById('reqDept').value = p.dept;
+        if (p.subDept) document.getElementById('reqSubDept').value = p.subDept;
+        if (p.person) document.getElementById('reqPerson').value = p.person;
+      } catch (e) {}
+    }
+
+    function savePortalProfile() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PORTAL_PROFILE, JSON.stringify({
+          dept: document.getElementById('reqDept').value,
+          subDept: document.getElementById('reqSubDept').value.trim(),
+          person: document.getElementById('reqPerson').value.trim()
+        }));
+      } catch (e) {}
+    }
+
+    function refreshQrPoster() {
+      const url = document.getElementById('qrUrlInput').value.trim();
+      const img = document.getElementById('qrPosterImg');
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=6&data=${encodeURIComponent(url)}`;
+      document.getElementById('qrUrlCaption').textContent = url;
     }
 
     // Global Quick Search
@@ -2185,12 +2388,49 @@ function doPost(e) {
       populatePortalItems();
       document.getElementById('portalForm').classList.remove('hidden');
       document.getElementById('portalSuccess').classList.add('hidden');
+      loadPortalProfile();
+      setTimeout(initSignaturePad, 60);
     });
     document.getElementById('btnCopyReqLink').addEventListener('click', () => {
       const base = window.location.href.split('?')[0].split('#')[0];
       copyTextSafe(base + '?mode=request', 'Đã copy link ?mode=request gửi các bộ phận');
     });
-    document.getElementById('btnSyncGas').addEventListener('click', syncFromGas);
+    document.getElementById('btnSyncGas').addEventListener('click', () => syncFromGas(false));
+    document.getElementById('btnClearSig').addEventListener('click', initSignaturePad);
+    document.getElementById('btnCloseSigView').addEventListener('click', () => {
+      document.getElementById('sigViewModal').classList.add('hidden');
+      document.getElementById('sigViewModal').classList.remove('flex');
+    });
+    document.getElementById('sigViewModal').addEventListener('click', e => {
+      if (e.target.id === 'sigViewModal') {
+        document.getElementById('sigViewModal').classList.add('hidden');
+        document.getElementById('sigViewModal').classList.remove('flex');
+      }
+    });
+    document.getElementById('btnOpenQrModal').addEventListener('click', () => {
+      const base = window.location.href.startsWith('http')
+        ? window.location.href.split('?')[0].split('#')[0]
+        : 'https://hqkv1hcm.github.io/vpp/';
+      document.getElementById('qrUrlInput').value = base + '?mode=request';
+      refreshQrPoster();
+      document.getElementById('qrModal').classList.remove('hidden');
+      document.getElementById('qrModal').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('btnCloseQrModal').addEventListener('click', () => {
+      document.getElementById('qrModal').classList.add('hidden');
+      document.getElementById('qrModal').classList.remove('flex');
+    });
+    document.getElementById('qrUrlInput').addEventListener('input', refreshQrPoster);
+    document.getElementById('btnCopyQrUrl').addEventListener('click', () => {
+      copyTextSafe(document.getElementById('qrUrlInput').value.trim(), 'Đã copy đường dẫn QR gửi các bộ phận');
+    });
+    document.getElementById('btnPrintQrPoster').addEventListener('click', () => {
+      const w = window.open('', '_blank', 'width=680,height=840');
+      const posterHtml = document.getElementById('qrPosterArea').outerHTML;
+      w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Poster Mã QR VPP KV4</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>body{font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:#fff;}</style></head><body><div class="w-full max-w-md">${posterHtml}</div><script>setTimeout(()=>window.print(),600);<\/script></body></html>`);
+      w.document.close();
+    });
     document.getElementById('btnOpenGasModal').addEventListener('click', () => {
       document.getElementById('inpGasUrl').value = gasUrl;
       document.getElementById('gasModal').classList.remove('hidden');
@@ -2206,7 +2446,7 @@ function doPost(e) {
       renderRequestsTable();
       document.getElementById('gasModal').classList.add('hidden');
       document.getElementById('gasModal').classList.remove('flex');
-      showToast(gasUrl ? 'Đã lưu URL Google Apps Script' : 'Đã tắt kết nối Google Sheet');
+      showToast(getActiveGasUrl() ? 'Đã lưu URL Google Apps Script' : 'Đã tắt kết nối Google Sheet');
     });
     document.getElementById('btnCopyGasCode').addEventListener('click', () => {
       copyTextSafe(document.getElementById('gasCodeBlock').innerText, 'Đã copy mã Google Apps Script');
@@ -2217,10 +2457,13 @@ function doPost(e) {
       const btn = document.getElementById('btnSubmitPortal');
       btn.disabled = true;
       const nextNum = requests.length + 1;
+      savePortalProfile();
+      const now = new Date();
       const rec = {
         id: Date.now(),
         code: `YC-2027-${String(nextNum).padStart(3, '0')}`,
-        date: new Date().toISOString().slice(0, 10),
+        date: now.toISOString().slice(0, 10),
+        timestamp: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }),
         dept: document.getElementById('reqDept').value,
         subDept: document.getElementById('reqSubDept').value.trim(),
         category: document.getElementById('reqCategory').value,
@@ -2229,14 +2472,16 @@ function doPost(e) {
         unit: document.getElementById('reqUnit').value,
         person: document.getElementById('reqPerson').value.trim(),
         note: document.getElementById('reqNote').value.trim(),
-        status: 'Chờ duyệt'
+        status: 'Chờ duyệt',
+        signature: getSignatureDataUrl()
       };
       requests.push(rec);
       saveState();
       let syncMsg = 'Đã lưu cục bộ (chưa gắn Google Sheet URL).';
-      if (gasUrl) {
+      const activeGas = getActiveGasUrl();
+      if (activeGas) {
         try {
-          await fetch(gasUrl, { method: 'POST', body: JSON.stringify({ action: 'create', record: rec }) });
+          await fetch(activeGas, { method: 'POST', body: JSON.stringify({ action: 'create', record: rec }) });
           syncMsg = 'Đã đồng bộ trực tiếp lên Google Sheet quản trị.';
         } catch (err) {
           syncMsg = 'Không gửi được lên Google Sheet (đã lưu tạm trên máy).';
@@ -2254,8 +2499,22 @@ function doPost(e) {
     // Init
     loadState();
     renderAll();
-    if (new URLSearchParams(window.location.search).get('mode') === 'request') {
+    const _initMode = new URLSearchParams(window.location.search).get('mode');
+    if (_initMode === 'request' || _initMode === 'pickup') {
       setPortalMode(true);
+    } else {
+      // Tự động kéo phiếu nhận qua QR từ Google Sheet mỗi 15 giây khi đang ở trang quản trị
+      syncFromGas(true);
+      setInterval(() => {
+        if (!document.hidden && !document.documentElement.classList.contains('portal-mode')) {
+          syncFromGas(true);
+        }
+      }, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !document.documentElement.classList.contains('portal-mode')) {
+          syncFromGas(true);
+        }
+      });
     }
   </script>
 </body>
