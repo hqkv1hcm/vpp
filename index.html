@@ -436,7 +436,8 @@
       </div>
 
       <div class="card overflow-hidden">
-        <div class="overflow-x-auto">
+        <div id="inventoryMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -482,7 +483,7 @@
             </h3>
             <p class="text-xs text-slate-600">Gửi link này để các bộ phận tự điền yêu cầu. Mở link sẽ <strong>chỉ hiển thị form đăng ký</strong>, không hiện số liệu thống kê.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0 w-full md:w-auto">
             <button id="btnOpenQrModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 inline-flex items-center gap-1.5">
               <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Mã QR dán kho
             </button>
@@ -515,7 +516,8 @@
               <span id="gasStatusBadge" class="badge badge-warn">Chưa kết nối Google Sheet (lưu tạm cục bộ)</span>
             </div>
           </div>
-          <div class="overflow-x-auto">
+          <div id="requestsMobileList" class="md:hidden divide-y divide-slate-100"></div>
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
                 <tr>
@@ -568,7 +570,8 @@
         </div>
 
         <div class="card overflow-hidden">
-          <div class="overflow-x-auto">
+          <div id="logsMobileList" class="md:hidden divide-y divide-slate-100"></div>
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
                 <tr>
@@ -616,7 +619,8 @@
             <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Ghi nhận nhập kho mới
           </button>
         </div>
-        <div class="overflow-x-auto">
+        <div id="receiptsMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -688,7 +692,8 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <div id="fcOfficeMobileList" class="md:hidden divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+          <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
                 <tr>
@@ -735,7 +740,8 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <div id="fcNypMobileList" class="md:hidden divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+          <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
                 <tr>
@@ -796,7 +802,8 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <div id="reportMobileList" class="md:hidden divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+        <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -1805,9 +1812,37 @@ function doPost(e) {
       document.getElementById('subLogCount').textContent = String(logs.length);
       document.getElementById('logsSummaryCount').textContent = `Hiển thị ${filtered.length} / ${logs.length} dòng`;
       const tbody = document.getElementById('logsTableBody');
+      const mobLogs = document.getElementById('logsMobileList');
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-sm text-slate-400">Không tìm thấy dòng phù hợp.</td></tr>';
+        if (mobLogs) mobLogs.innerHTML = '<div class="px-4 py-8 text-center text-sm text-slate-400">Không tìm thấy dòng phù hợp.</div>';
         return;
+      }
+      if (mobLogs) {
+        mobLogs.innerHTML = filtered.map(l => `
+          <div class="p-3.5 space-y-1.5 bg-white">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="text-sm font-bold text-slate-800">${escapeHtml(l.dept)}</span>
+                ${l.subDept ? `<span class="text-xs text-slate-500">• ${escapeHtml(l.subDept)}</span>` : ''}
+                ${qtyBadge(l.category, l.qty)}
+              </div>
+              <span class="text-sm font-bold whitespace-nowrap shrink-0 ${l.qty < 0 ? 'text-amber-700' : 'text-[#0f2d59]'}">${l.qty} <span class="text-[11px] font-normal text-slate-500">${escapeHtml(l.unit)}</span></span>
+            </div>
+            <div class="text-xs text-slate-700 font-medium">${escapeHtml(l.item)}</div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="text-[11px] text-slate-500 min-w-0 truncate">
+                ${fmtDate(l.date)}${l.person ? ` • ${escapeHtml(l.person)}` : ''}
+                ${l.note ? ` • ${escapeHtml(l.note)}` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0 no-print">
+                ${l.signature ? `<button type="button" onclick="openSigView('${escapeHtml(l.person || 'Người nhận')}', '${fmtDate(l.date)}', '${l.id}', 'log')" class="rounded border border-slate-200 bg-white px-1 py-0.5" title="Xem chữ ký"><img src="${l.signature}" alt="Ký" class="h-5 max-w-[52px] object-contain" /></button>` : ''}
+                <button type="button" onclick="openEditLog(${l.id})" class="p-1.5 rounded-lg bg-slate-50 text-slate-600 active:bg-slate-200" title="Sửa"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deleteLog(${l.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 active:bg-rose-100" title="Xóa & hoàn kho"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+        `).join('');
       }
       tbody.innerHTML = filtered.map(l => `
         <tr class="hover:bg-slate-50/80">
@@ -1865,9 +1900,50 @@ function doPost(e) {
       });
 
       const tbody = document.getElementById('inventoryTableBody');
+      const mobInv = document.getElementById('inventoryMobileList');
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-sm text-slate-400">Không có mặt hàng nào khớp bộ lọc.</td></tr>';
+        if (mobInv) mobInv.innerHTML = '<div class="px-4 py-8 text-center text-sm text-slate-400">Không có mặt hàng nào khớp bộ lọc.</div>';
         return;
+      }
+      if (mobInv) {
+        mobInv.innerHTML = rows.map(it => {
+          const pct = Math.min(100, Math.round((it.stock / Math.max(1, it.min * 2)) * 100));
+          const barColor = it.stock === 0 ? 'bg-rose-500' : (it.stock <= it.min ? 'bg-amber-500' : 'bg-emerald-500');
+          const stBadge = it.stock === 0
+            ? '<span class="badge badge-danger">ĐÃ HẾT</span>'
+            : (it.stock <= it.min ? '<span class="badge badge-warn">Sắp hết</span>' : '<span class="badge badge-ok">Đủ dùng</span>');
+          return `
+            <div class="p-3.5 space-y-2.5 bg-white">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(it.name)}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                    ${catBadge(it.category)}
+                    ${countDateBadge(it.note)}
+                  </div>
+                </div>
+                <div class="shrink-0">${stBadge}</div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-baseline justify-between text-xs mb-1">
+                    <span class="text-base font-bold text-slate-900">${it.stock} <span class="text-xs font-normal text-slate-500">${escapeHtml(it.unit)}</span></span>
+                    <button type="button" onclick="editMinInline(this, '${it.id}')" class="text-slate-400 hover:text-[#0f2d59] underline text-[11px]">min ${it.min}</button>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full ${barColor}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="adjustInv('${it.id}', -1)" class="w-8 h-8 rounded-lg border border-slate-300 bg-slate-50 active:bg-slate-200 text-sm font-bold text-slate-700">−</button>
+                  <button type="button" onclick="adjustInv('${it.id}', 1)" class="w-8 h-8 rounded-lg border border-slate-300 bg-slate-50 active:bg-slate-200 text-sm font-bold text-slate-700">+</button>
+                </div>
+              </div>
+              ${it.note ? `<p class="text-[11px] text-slate-500 leading-snug">${escapeHtml(it.note)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
       }
       tbody.innerHTML = rows.map(it => {
         const pct = Math.min(100, Math.round((it.stock / Math.max(1, it.min * 2)) * 100));
@@ -1942,8 +2018,10 @@ function doPost(e) {
       document.getElementById('recKpiInk').textContent = `${recInk} hộp`;
 
       const tbody = document.getElementById('receiptsTableBody');
+      const mobRec = document.getElementById('receiptsMobileList');
       if (!receipts.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-sm text-slate-400">Chưa có phiếu nhập kho mới nào được ghi nhận. Nhấn <strong>Ghi nhận nhập kho mới</strong> khi nhận hàng từ Văn phòng.</td></tr>';
+        if (mobRec) mobRec.innerHTML = '<div class="px-4 py-8 text-center text-sm text-slate-400">Chưa có phiếu nhập kho mới nào.</div>';
         return;
       }
       const sorted = [...receipts].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
@@ -1960,6 +2038,23 @@ function doPost(e) {
           </td>
         </tr>
       `).join('');
+      if (mobRec) {
+        mobRec.innerHTML = sorted.map(r => `
+          <div class="p-3.5 space-y-1.5 bg-white">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                ${catBadge(r.category)}
+                <span class="text-sm font-semibold text-slate-800">${escapeHtml(r.item)}</span>
+              </div>
+              <span class="text-sm font-bold text-sky-700 whitespace-nowrap shrink-0">+${r.qty} <span class="text-[11px] font-normal text-slate-500">${escapeHtml(r.unit)}</span></span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span class="truncate">${fmtDate(r.date)}${r.ref ? ` • ${escapeHtml(r.ref)}` : ''}${r.note ? ` • ${escapeHtml(r.note)}` : ''}</span>
+              <button type="button" onclick="deleteReceipt(${r.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 active:bg-rose-100 shrink-0 no-print" title="Xóa & hoàn tồn kho"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        `).join('');
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2035,7 +2130,32 @@ function doPost(e) {
         </tr>
       `).join('') : '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Tồn kho hiện tại đã đủ dùng cho kỳ dự trù này!</td></tr>';
 
-      oTbody.querySelectorAll('[data-fc-office-id]').forEach(inp => {
+      const mobFco = document.getElementById('fcOfficeMobileList');
+      if (mobFco) {
+        mobFco.innerHTML = oVisible.length ? oVisible.map(({ it, avgMonth, demand, finalReq }) => `
+          <div class="p-3.5 space-y-2 ${finalReq > 0 ? 'bg-sky-50/35' : 'bg-white'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${catBadge(it.category)}
+                  <span class="text-sm font-semibold text-slate-800">${escapeHtml(it.name)}</span>
+                </div>
+                <div class="mt-1">${countDateBadge(it.note)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] uppercase text-slate-400">SL xin cấp</div>
+                <input type="number" min="0" value="${finalReq}" data-fc-office-id="${it.id}" class="mt-0.5 w-16 px-2 py-1 text-right text-sm font-bold border ${finalReq > 0 ? 'border-sky-400 text-sky-900 bg-white' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-slate-100">
+              <div><span class="text-slate-400">TB/tháng:</span> <strong class="text-slate-700">${avgMonth.toFixed(1)}</strong></div>
+              <div><span class="text-slate-400">Nhu cầu:</span> <strong class="text-slate-700">${demand}</strong></div>
+              <div class="text-right"><span class="text-slate-400">Tồn:</span> <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
+            </div>
+          </div>
+        `).join('') : '<div class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Tồn kho hiện tại đã đủ dùng cho kỳ dự trù này!</div>';
+      }
+      document.querySelectorAll('[data-fc-office-id]').forEach(inp => {
         inp.addEventListener('change', e => {
           fcOfficeOverrides[e.target.dataset.fcOfficeId] = Math.max(0, parseInt(e.target.value, 10) || 0);
           renderForecasts();
@@ -2078,7 +2198,29 @@ function doPost(e) {
         </tr>
       `).join('') : '<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Toàn bộ nhu yếu phẩm hiện có đủ dùng cho kỳ dự trù này!</td></tr>';
 
-      nTbody.querySelectorAll('[data-fc-nyp-id]').forEach(inp => {
+      const mobFcn = document.getElementById('fcNypMobileList');
+      if (mobFcn) {
+        mobFcn.innerHTML = nVisible.length ? nVisible.map(({ it, scope, estMonth, demand, finalBuy }) => `
+          <div class="p-3.5 space-y-2 ${finalBuy > 0 ? 'bg-emerald-50/35' : 'bg-white'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(it.name)}</div>
+                <div class="mt-1"><span class="badge ${scope === '13' ? 'badge-paper' : 'badge-nyp'}">${scope === '13' ? '13 người' : '~25 chung'}</span></div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] uppercase text-slate-400">Cần mua</div>
+                <input type="number" min="0" value="${finalBuy}" data-fc-nyp-id="${it.id}" class="mt-0.5 w-16 px-2 py-1 text-right text-sm font-bold border ${finalBuy > 0 ? 'border-emerald-400 text-emerald-900 bg-white' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-slate-100">
+              <div><span class="text-slate-400">TB/tháng:</span> <strong class="text-slate-700">${estMonth.toFixed(1)}</strong></div>
+              <div><span class="text-slate-400">Nhu cầu:</span> <strong class="text-slate-700">${demand}</strong></div>
+              <div class="text-right"><span class="text-slate-400">Tồn:</span> <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
+            </div>
+          </div>
+        `).join('') : '<div class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Toàn bộ nhu yếu phẩm hiện có đủ dùng cho kỳ dự trù này!</div>';
+      }
+      document.querySelectorAll('[data-fc-nyp-id]').forEach(inp => {
         inp.addEventListener('change', e => {
           fcNypOverrides[e.target.dataset.fcNypId] = Math.max(0, parseInt(e.target.value, 10) || 0);
           renderForecasts();
@@ -2131,6 +2273,28 @@ function doPost(e) {
           <td class="px-4 py-2.5">${countDateBadge(it.note)}</td>
         </tr>
       `).join('');
+      const mobRep = document.getElementById('reportMobileList');
+      if (mobRep) {
+        mobRep.innerHTML = rowsData.map(({ it, usedPeriod, avgMonth, suggest }) => `
+          <div class="p-3.5 space-y-2 ${suggest > 0 ? 'bg-amber-50/30' : 'bg-white'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${catBadge(it.category)}
+                  <span class="text-sm font-semibold text-slate-800">${escapeHtml(it.name)}</span>
+                </div>
+                <div class="mt-1">${countDateBadge(it.note)}</div>
+              </div>
+              <span class="text-xs font-bold shrink-0 ${suggest > 0 ? 'text-rose-600' : 'text-emerald-700'}">${suggest > 0 ? `Nhập +${suggest}` : 'Đủ dùng'}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-slate-100">
+              <div><span class="text-slate-400">Tồn:</span> <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
+              <div><span class="text-slate-400">Đã cấp:</span> <strong class="text-slate-700">${usedPeriod}</strong></div>
+              <div class="text-right"><span class="text-slate-400">TB/tháng:</span> <strong class="text-slate-700">${avgMonth.toFixed(1)}</strong></div>
+            </div>
+          </div>
+        `).join('');
+      }
     }
 
     function renderDepartments() {
@@ -2310,8 +2474,10 @@ function doPost(e) {
       }
       const tbody = document.getElementById('requestsTableBody');
       if (!tbody) return;
+      const mobReq = document.getElementById('requestsMobileList');
       if (!requests.length) {
         tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-sm text-slate-400">Chưa có phiếu đăng ký nào. Hãy copy link <code>?mode=request</code> gửi các bộ phận.</td></tr>';
+        if (mobReq) mobReq.innerHTML = '<div class="px-4 py-8 text-center text-sm text-slate-400">Chưa có phiếu đăng ký nào.</div>';
         return;
       }
       const sorted = [...requests].sort((a,b) => (a.status === 'Chờ duyệt' ? -1 : 1) - (b.status === 'Chờ duyệt' ? -1 : 1) || b.id - a.id);
@@ -2347,6 +2513,50 @@ function doPost(e) {
           </tr>
         `;
       }).join('');
+      if (mobReq) {
+        mobReq.innerHTML = sorted.map(r => {
+          const invMatch = inventory.find(i => i.category === r.category && i.name.toLowerCase().includes(String(r.item || '').toLowerCase().split(' ')[0]));
+          const stockVal = invMatch ? Number(invMatch.stock) : null;
+          const stockChip = stockVal === null
+            ? ''
+            : (stockVal < Number(r.qty)
+              ? `<span class="badge badge-danger">Kho: ${stockVal} (Thiếu)</span>`
+              : `<span class="badge badge-ok">Kho: ${stockVal} ${escapeHtml(invMatch.unit)}</span>`);
+          const stBadge = r.status === 'Chờ duyệt'
+            ? '<span class="badge badge-warn">Chờ duyệt</span>'
+            : (r.status === 'Đã duyệt' ? '<span class="badge badge-ok">Đã duyệt</span>' : '<span class="badge badge-danger">Từ chối</span>');
+          const mobActions = r.status === 'Chờ duyệt'
+            ? `<div class="grid grid-cols-2 gap-2 pt-1.5">
+                 <button type="button" onclick="approveRequest(${r.id})" class="py-2 rounded-lg bg-emerald-600 active:bg-emerald-700 text-white text-xs font-semibold">Duyệt &amp; Cấp</button>
+                 <button type="button" onclick="rejectRequest(${r.id})" class="py-2 rounded-lg bg-slate-100 active:bg-rose-100 text-slate-700 text-xs font-semibold">Từ chối</button>
+               </div>`
+            : '';
+          return `
+            <div class="p-3.5 space-y-2 bg-white">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-[#0f2d59]">${escapeHtml(r.dept)}${r.subDept ? ` <span class="text-xs font-normal text-slate-500">• ${escapeHtml(r.subDept)}</span>` : ''}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(r.code)} • ${fmtDate(r.date)}${r.timestamp ? ` • ${escapeHtml(r.timestamp)}` : ''}</div>
+                </div>
+                <div class="shrink-0">${stBadge}</div>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${catBadge(r.category)}
+                  <span class="text-sm font-bold text-slate-900">${r.qty} ${escapeHtml(r.unit)}</span>
+                  <span class="text-xs text-slate-700">${escapeHtml(r.item)}</span>
+                </div>
+                ${stockChip}
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-600">Người nhận: <strong class="text-slate-800">${escapeHtml(r.person)}</strong></span>
+                ${r.signature ? `<button type="button" onclick="openSigView('${escapeHtml(r.person)}', '${escapeHtml(r.code)}', '${r.id}', 'req')" class="rounded border border-slate-200 bg-white px-1 py-0.5"><img src="${r.signature}" alt="Ký" class="h-6 max-w-[68px] object-contain" /></button>` : ''}
+              </div>
+              ${mobActions}
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     async function approveRequest(id) {
