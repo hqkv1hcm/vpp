@@ -21,7 +21,7 @@
       --navy: #0f2d59;
       --navy-light: #1a417a;
       --teal: #0d9488;
-      --bg: #f1f5f9;
+      --bg: #f4f6fa;
       --card: #ffffff;
       --border: #e2e8f0;
     }
@@ -31,12 +31,41 @@
       background: var(--bg);
       color: #0f172a;
       margin: 0;
+      -webkit-font-smoothing: antialiased;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      transition: box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    @media (min-width: 768px) {
+      .kpi-card:hover {
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+        border-color: #cbd5e1;
+      }
+      table thead th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.045em;
+        color: #64748b;
+        font-weight: 700;
+        background: #f8fafc;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      table tbody tr {
+        transition: background-color 0.12s ease;
+      }
+      table tbody tr:hover {
+        background-color: #f0f9ff66;
+      }
+      table td {
+        font-size: 13.5px;
+        font-variant-numeric: tabular-nums;
+      }
     }
     .tab-btn {
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -51,8 +80,8 @@
     .tab-btn.active {
       color: #0f2d59;
       background: #ffffff;
-      font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     }
     .tab-btn.active:hover {
       color: #0f2d59;
@@ -119,6 +148,31 @@
     .rec-chip.active { border-color: #0d9488; background: #f0fdfa; color: #0f766e; font-weight: 700; box-shadow: 0 0 0 2px rgba(13,148,136,0.12); }
     .rec-sup-btn { transition: all 0.12s ease; border: 1.5px solid #e2e8f0; background: #fff; color: #334155; }
     .rec-sup-btn.active { border-color: #0284c7; background: #f0f9ff; color: #0369a1; font-weight: 600; }
+    .qs-mode-btn { transition: all 0.14s ease; color: #475569; background: transparent; }
+    .qs-mode-btn.active { background: #ffffff; color: #0f2d59; font-weight: 700; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+    .qs-chip { transition: all 0.12s ease; border: 1.5px solid #e2e8f0; background: #ffffff; color: #1e293b; }
+    .qs-chip:hover { border-color: #94a3b8; background: #f8fafc; }
+    .qs-chip:active { transform: scale(0.96); }
+    .qs-chip.active { border-color: #0d9488; background: #f0fdfa; color: #0f766e; font-weight: 700; box-shadow: 0 0 0 2px rgba(13,148,136,0.12); }
+    .qs-chip.qs-neg { color: #be123c; }
+    .qs-chip.qs-neg.active { border-color: #e11d48; background: #fff1f2; color: #be123c; box-shadow: 0 0 0 2px rgba(225,29,72,0.12); }
+    .qs-chip.qs-pos { color: #047857; }
+    .qs-chip.qs-pos.active { border-color: #059669; background: #ecfdf5; color: #047857; box-shadow: 0 0 0 2px rgba(5,150,105,0.12); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .mob-tab-btn { transition: color 0.14s ease, background-color 0.14s ease; color: #64748b; }
+    .mob-tab-btn.active { color: #0f2d59; font-weight: 700; }
+    .mob-tab-btn.active .mob-tab-icon { background: #e0f2fe; color: #0f2d59; }
+    #inpQty::-webkit-outer-spin-button,
+    #inpQty::-webkit-inner-spin-button,
+    #qsValueInput::-webkit-outer-spin-button,
+    #qsValueInput::-webkit-inner-spin-button,
+    #recQty::-webkit-outer-spin-button,
+    #recQty::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #inpQty, #qsValueInput, #recQty { -moz-appearance: textfield; }
   </style>
   <script>
     const _m = new URLSearchParams(window.location.search).get('mode');
@@ -226,60 +280,90 @@
 
   <!-- Compact Single-Row Header -->
   <!-- Compact Single-Row Header (56px) -->
-  <header id="adminHeader" class="bg-[#0f2d59] text-white shadow-sm sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 overflow-x-auto">
+  <header id="adminHeader" class="bg-gradient-to-r from-[#0b2244] via-[#0f2d59] to-[#174480] text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-2 shrink-0">
         <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
           <i data-lucide="package-check" class="w-4 h-4 text-teal-300"></i>
         </div>
-        <span class="text-sm font-bold tracking-tight whitespace-nowrap">VPP KV4</span>
+        <span id="mobileHeaderTitle" class="text-[16px] md:text-sm font-bold tracking-tight whitespace-nowrap">VPP KV4</span>
       </div>
 
-      <!-- Unified 5 Nav Tabs -->
-      <nav class="flex items-center gap-1 shrink-0" aria-label="Điều hướng chính">
-        <button data-tab="overview" class="tab-btn active inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium whitespace-nowrap">
+      <!-- Desktop 5 Nav Tabs -->
+      <nav class="hidden md:flex items-center gap-1 shrink-0" aria-label="Điều hướng chính">
+        <button data-tab="overview" class="tab-btn active inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span>Tổng quan</span>
         </button>
-        <button data-tab="inventory" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium whitespace-nowrap">
+        <button data-tab="inventory" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">
           <i data-lucide="boxes" class="w-3.5 h-3.5"></i><span>Tồn kho</span>
         </button>
-        <button data-tab="issuance" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium whitespace-nowrap">
+        <button data-tab="issuance" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">
           <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i><span>Cấp phát</span>
           <span id="navReqBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white leading-none">0</span>
         </button>
-        <button data-tab="receipts" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium whitespace-nowrap">
+        <button data-tab="receipts" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">
           <i data-lucide="package-plus" class="w-3.5 h-3.5"></i><span>Nhập kho</span>
         </button>
-        <button data-tab="reports" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium whitespace-nowrap">
+        <button data-tab="reports" class="tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">
           <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>Báo cáo</span>
         </button>
       </nav>
 
       <!-- Compact Actions -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnGlobalSearch" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-100 transition whitespace-nowrap" title="Tìm nhanh toàn hệ thống (Ctrl+K hoặc /)">
-          <i data-lucide="search" class="w-3.5 h-3.5"></i><span class="hidden lg:inline">Tìm nhanh</span>
+        <button id="btnGlobalSearch" class="inline-flex items-center gap-1.5 p-2 md:px-2.5 md:py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-100 transition whitespace-nowrap" title="Tìm nhanh toàn hệ thống (Ctrl+K hoặc /)">
+          <i data-lucide="search" class="w-4 h-4 md:w-3.5 md:h-3.5"></i><span class="hidden lg:inline">Tìm nhanh</span>
           <kbd class="hidden xl:inline text-[10px] px-1 rounded bg-white/15 text-slate-200">/</kbd>
         </button>
-        <button id="btnExportCsv" class="inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition" title="Xuất nhật ký ra CSV">
+        <button id="btnExportCsv" class="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition" title="Xuất nhật ký ra CSV">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="btnResetDemo" class="inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition" title="Khôi phục dữ liệu gốc năm 2026">
+        <button id="btnResetDemo" class="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition" title="Khôi phục dữ liệu gốc năm 2026">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="btnOpenReceipt" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-400 hover:bg-sky-300 text-slate-950 transition whitespace-nowrap">
+        <button id="btnMobileMore" type="button" class="md:hidden inline-flex items-center justify-center p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="Tác vụ khác" aria-label="Menu tiện ích">
+          <i data-lucide="more-vertical" class="w-5 h-5"></i>
+        </button>
+        <button id="btnOpenReceipt" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-sm transition whitespace-nowrap">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Nhập</span>
         </button>
-        <button id="btnOpenAdd" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-400 hover:bg-teal-300 text-slate-950 transition whitespace-nowrap">
+        <button id="btnOpenAdd" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-teal-400 hover:bg-teal-300 text-slate-950 shadow-sm transition whitespace-nowrap">
           <i data-lucide="send" class="w-3.5 h-3.5"></i><span>Cấp phát</span>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-1 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] grid grid-cols-5 shadow-[0_-2px_10px_rgba(15,23,42,0.06)] no-print" aria-label="Điều hướng điện thoại">
+    <button type="button" data-tab="overview" class="mob-tab-btn tab-btn-sync active flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl">
+      <span class="mob-tab-icon px-3 py-1 rounded-full transition"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></span>
+      <span class="text-[11px] leading-tight whitespace-nowrap">Tổng quan</span>
+    </button>
+    <button type="button" data-tab="inventory" class="mob-tab-btn tab-btn-sync flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl">
+      <span class="mob-tab-icon px-3 py-1 rounded-full transition"><i data-lucide="boxes" class="w-5 h-5"></i></span>
+      <span class="text-[11px] leading-tight whitespace-nowrap">Tồn kho</span>
+    </button>
+    <button type="button" data-tab="issuance" class="mob-tab-btn tab-btn-sync relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl">
+      <span class="mob-tab-icon px-3 py-1 rounded-full transition relative">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        <span id="mobNavReqBadge" class="hidden absolute -top-1 -right-2 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white leading-none">0</span>
+      </span>
+      <span class="text-[11px] leading-tight whitespace-nowrap">Cấp phát</span>
+    </button>
+    <button type="button" data-tab="receipts" class="mob-tab-btn tab-btn-sync flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl">
+      <span class="mob-tab-icon px-3 py-1 rounded-full transition"><i data-lucide="package-plus" class="w-5 h-5"></i></span>
+      <span class="text-[11px] leading-tight whitespace-nowrap">Nhập kho</span>
+    </button>
+    <button type="button" data-tab="reports" class="mob-tab-btn tab-btn-sync flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl">
+      <span class="mob-tab-icon px-3 py-1 rounded-full transition"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></span>
+      <span class="text-[11px] leading-tight whitespace-nowrap">Báo cáo</span>
+    </button>
+  </nav>
+
   <!-- Main Content -->
-  <main id="adminMain" class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 space-y-5">
+  <main id="adminMain" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 md:py-6 pb-24 md:pb-10 flex-1 space-y-5 md:space-y-6">
 
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="tab-panel space-y-5">
@@ -287,55 +371,55 @@
       <div id="actionStrip" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
       <!-- Stock-First KPI Row -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="card p-4 sm:p-5 border-l-4 border-l-sky-600">
-          <div class="flex items-start justify-between gap-2">
-            <div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+        <div class="card kpi-card p-4 sm:p-5 border-l-4 border-l-sky-600 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tồn kho Giấy A4</p>
-              <p id="kpiPaperStock" class="text-3xl font-bold text-[#0f2d59] mt-1">21 thùng</p>
-              <p id="kpiPaperRunway" class="text-xs text-slate-500 mt-1">105 ram • Đủ dùng ~3.9 tháng</p>
+              <p id="kpiPaperStock" class="text-3xl font-extrabold text-[#0f2d59] mt-1 whitespace-nowrap tabular-nums leading-tight">21 thùng</p>
+              <p id="kpiPaperRunway" class="text-xs text-slate-500 mt-1 leading-snug">105 ram • Đủ dùng ~3.9 tháng</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
               <i data-lucide="file-text" class="w-4 h-4"></i>
             </div>
           </div>
-          <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs sm:text-[11px] text-slate-500 flex items-center justify-between gap-2">
             <span>Đã cấp năm 2026</span>
-            <span id="kpiPaperTotal" class="font-semibold text-slate-700">65 thùng (325 ram)</span>
+            <span id="kpiPaperTotal" class="font-semibold text-slate-800 whitespace-nowrap">65 thùng (325 ram)</span>
           </div>
         </div>
 
-        <div class="card p-4 sm:p-5 border-l-4 border-l-violet-600">
-          <div class="flex items-start justify-between gap-2">
-            <div>
+        <div class="card kpi-card p-4 sm:p-5 border-l-4 border-l-violet-600 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tồn kho Mực in</p>
-              <p id="kpiInkStock" class="text-3xl font-bold text-violet-700 mt-1">117 hộp</p>
-              <p id="kpiInkStockSub" class="text-xs text-slate-500 mt-1">10 mã theo dõi • 2 mã đã hết</p>
+              <p id="kpiInkStock" class="text-3xl font-extrabold text-violet-700 mt-1 whitespace-nowrap tabular-nums leading-tight">117 hộp</p>
+              <p id="kpiInkStockSub" class="text-xs text-slate-500 mt-1 leading-snug">10 mã theo dõi • 2 mã đã hết</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
               <i data-lucide="printer" class="w-4 h-4"></i>
             </div>
           </div>
-          <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs sm:text-[11px] text-slate-500 flex items-center justify-between gap-2">
             <span>Đã cấp ròng 2026</span>
-            <span id="kpiInkTotal" class="font-semibold text-slate-700">57 hộp (59 xuất • 2 trả)</span>
+            <span id="kpiInkTotal" class="font-semibold text-slate-800 whitespace-nowrap">57 hộp (59 xuất • 2 trả)</span>
           </div>
         </div>
 
-        <div class="card p-4 sm:p-5 border-l-4 border-l-rose-500">
-          <div class="flex items-start justify-between gap-2">
-            <div>
+        <div class="card kpi-card p-4 sm:p-5 border-l-4 border-l-rose-500 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cảnh báo tồn kho</p>
-              <p id="kpiLowStockCount" class="text-3xl font-bold text-rose-600 mt-1">0 mục</p>
-              <p id="kpiOldCountNote" class="text-xs text-slate-500 mt-1">Mã mực mốc cũ 18/05</p>
+              <p id="kpiLowStockCount" class="text-3xl font-extrabold text-rose-600 mt-1 whitespace-nowrap tabular-nums leading-tight">0 mục</p>
+              <p id="kpiOldCountNote" class="text-xs text-slate-500 mt-1 leading-snug">Mã mực mốc cũ 18/05</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
               <i data-lucide="alert-triangle" class="w-4 h-4"></i>
             </div>
           </div>
-          <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs sm:text-[11px] text-slate-500 flex items-center justify-between gap-2">
             <span>Mức tồn tối thiểu</span>
-            <button type="button" data-goto-low="1" class="font-semibold text-rose-600 hover:underline">Xem danh sách →</button>
+            <button type="button" data-goto-low="1" class="font-bold text-rose-600 hover:underline whitespace-nowrap">Xem danh sách →</button>
           </div>
         </div>
       </div>
@@ -343,8 +427,8 @@
       <!-- Compact Live Stock Breakdown: Giấy in & từng mã Mực in -->
       <div class="card p-4">
         <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm font-bold text-slate-800">Số lượng tồn từng mã Mực in &amp; Giấy in</h2>
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 class="text-sm font-bold text-slate-800 truncate">Tồn từng mã Mực &amp; Giấy</h2>
             <span class="hidden sm:inline text-[11px] text-slate-400">(Xanh: đủ dùng • Vàng: sắp hết • Đỏ: đã hết)</span>
           </div>
           <button type="button" data-goto-tab="inventory" class="text-xs font-semibold text-teal-700 hover:underline whitespace-nowrap">Quản lý kho →</button>
@@ -352,8 +436,14 @@
         <div id="dashboardStockGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
       </div>
 
+      <!-- Mobile Toggle for Charts -->
+      <button type="button" id="btnToggleMobCharts" class="md:hidden w-full py-3 px-4 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 flex items-center justify-between shadow-sm">
+        <span class="inline-flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-[#0f2d59]"></i>Xem biểu đồ chi tiết</span>
+        <i data-lucide="chevron-down" id="iconMobCharts" class="w-4 h-4 text-slate-400 transition-transform"></i>
+      </button>
+
       <!-- Charts Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div id="overviewChartsRow" class="hidden md:grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card p-5 lg:col-span-2">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -384,7 +474,7 @@
 
       <!-- Bottom Row -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="card p-5">
+        <div id="overviewInkChartCard" class="hidden md:block card p-5">
           <div class="mb-3">
             <h2 class="text-sm font-bold text-slate-800">Top mã mực sử dụng nhiều nhất (2026)</h2>
             <p class="text-xs text-slate-500">Chuẩn hóa các nhóm mã tương đương (276A/CF276A, 280A/CF280A)</p>
@@ -405,35 +495,35 @@
     </section>
 
     <!-- TAB 2: INVENTORY -->
-    <section id="tab-inventory" class="tab-panel hidden space-y-4">
-      <div class="card p-4 space-y-3">
+    <section id="tab-inventory" class="tab-panel hidden space-y-4 md:space-y-5">
+      <div class="card p-4 md:p-5 space-y-3.5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-800">Quản lý tồn kho vật tư</h2>
-            <p class="text-xs text-slate-500">Ưu tiên Giấy &amp; Mực in • NYP: 13 người trực tiếp &amp; ~25 người không gian chung</p>
+            <h2 class="text-base font-bold text-slate-900">Tồn kho vật tư</h2>
+            <p class="hidden sm:block text-xs text-slate-500 mt-0.5">Ưu tiên Giấy &amp; Mực in • NYP: 13 người trực tiếp &amp; ~25 người không gian chung</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btnOpenReceiptInv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center gap-1.5">
-              <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Nhập kho
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <button id="btnOpenReceiptInv" class="justify-center px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-[13px] sm:text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center gap-1.5">
+              <i data-lucide="package-plus" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i> Nhập kho
             </button>
-            <button id="btnAddInvItem" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2d59] hover:bg-[#1a417a] text-white inline-flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm mặt hàng
+            <button id="btnAddInvItem" class="justify-center px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-[13px] sm:text-xs font-semibold bg-[#0f2d59] hover:bg-[#1a417a] text-white inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i> Thêm mặt hàng
             </button>
           </div>
         </div>
 
-        <!-- Unified Pill Filter Bar -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
-          <div id="invGroupPills" class="flex flex-wrap items-center gap-1.5">
-            <button data-inv-group="primary" class="pill-btn active px-3 py-1.5 rounded-full text-xs">Giấy &amp; Mực in <span id="cntInvPrimary" class="opacity-75"></span></button>
-            <button data-inv-group="nyp" class="pill-btn px-3 py-1.5 rounded-full text-xs">Nhu yếu phẩm <span id="cntInvNyp" class="opacity-75"></span></button>
-            <button data-inv-group="vpp" class="pill-btn px-3 py-1.5 rounded-full text-xs">VPP khác <span id="cntInvVpp" class="opacity-75"></span></button>
-            <button data-inv-group="all" class="pill-btn px-3 py-1.5 rounded-full text-xs">Tất cả <span id="cntInvAll" class="opacity-75"></span></button>
-            <button data-inv-group="low" class="pill-btn px-3 py-1.5 rounded-full text-xs text-rose-700 border-rose-200 bg-rose-50/70">Hết / Sắp hết <span id="cntInvLow" class="font-bold"></span></button>
+        <!-- Unified Pill Filter Bar (single-row swipe on mobile) -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100">
+          <div id="invGroupPills" class="flex flex-nowrap md:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
+            <button data-inv-group="primary" class="pill-btn active px-3.5 py-2 md:px-3 md:py-1.5 rounded-full text-[13px] md:text-xs whitespace-nowrap shrink-0">Giấy &amp; Mực <span id="cntInvPrimary" class="opacity-75"></span></button>
+            <button data-inv-group="low" class="pill-btn px-3.5 py-2 md:px-3 md:py-1.5 rounded-full text-[13px] md:text-xs text-rose-700 border-rose-200 bg-rose-50/70 whitespace-nowrap shrink-0">Sắp hết <span id="cntInvLow" class="font-bold"></span></button>
+            <button data-inv-group="nyp" class="pill-btn px-3.5 py-2 md:px-3 md:py-1.5 rounded-full text-[13px] md:text-xs whitespace-nowrap shrink-0">NYP <span id="cntInvNyp" class="opacity-75"></span></button>
+            <button data-inv-group="vpp" class="pill-btn px-3.5 py-2 md:px-3 md:py-1.5 rounded-full text-[13px] md:text-xs whitespace-nowrap shrink-0">VPP khác <span id="cntInvVpp" class="opacity-75"></span></button>
+            <button data-inv-group="all" class="pill-btn px-3.5 py-2 md:px-3 md:py-1.5 rounded-full text-[13px] md:text-xs whitespace-nowrap shrink-0">Tất cả <span id="cntInvAll" class="opacity-75"></span></button>
           </div>
           <div class="relative w-full lg:w-64">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="searchInventory" type="text" placeholder="Lọc nhanh tên vật tư..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <i data-lucide="search" class="w-4 h-4 md:w-3.5 md:h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInventory" type="text" placeholder="Tìm tên vật tư..." class="w-full pl-9 md:pl-8 pr-3 py-2.5 md:py-1.5 text-sm md:text-xs border border-slate-200 rounded-xl md:rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
         <div id="nypScopeNote" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-900">
@@ -441,9 +531,9 @@
         </div>
       </div>
 
-      <div class="card overflow-hidden">
-        <div id="inventoryMobileList" class="md:hidden divide-y divide-slate-100"></div>
-        <div class="hidden md:block overflow-x-auto">
+      <div id="inventoryMobileList" class="md:hidden space-y-3"></div>
+      <div class="hidden md:block card overflow-hidden">
+        <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -465,7 +555,7 @@
     <!-- TAB 3: ISSUANCE (UNIFIED REQUESTS + LOGS) -->
     <section id="tab-issuance" class="tab-panel hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm w-fit">
+        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 border border-slate-200/80 w-fit">
           <button data-sub="requests" class="sub-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5">
             <i data-lucide="inbox" class="w-3.5 h-3.5"></i> Phiếu chờ duyệt
             <span id="subReqBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">0</span>
@@ -475,14 +565,14 @@
             <span id="subLogCount" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-white/20 text-white">0</span>
           </button>
         </div>
-        <button id="btnAddLogInline" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white inline-flex items-center gap-1.5 w-fit">
+        <button id="btnAddLogInline" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm inline-flex items-center gap-1.5 w-fit transition">
           <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Ghi nhận cấp phát mới
         </button>
       </div>
 
       <!-- SUB-PANEL: REQUESTS -->
       <div id="sub-requests" class="hidden space-y-4">
-        <div class="card p-4 bg-sky-50/70 border-sky-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="card p-4 md:p-5 bg-gradient-to-r from-sky-50 via-white to-teal-50/60 border-sky-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
           <div class="space-y-0.5">
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
               <i data-lucide="link-2" class="w-4 h-4 text-sky-600"></i> Cổng đăng ký cho các bộ phận (<code class="text-xs bg-white px-1.5 py-0.5 rounded border border-sky-200">vpp-kv4.pages.dev</code>)
@@ -522,7 +612,7 @@
               <span id="gasStatusBadge" class="badge badge-warn">Chưa kết nối Google Sheet (lưu tạm cục bộ)</span>
             </div>
           </div>
-          <div id="requestsMobileList" class="md:hidden divide-y divide-slate-100"></div>
+          <div id="requestsMobileList" class="md:hidden space-y-3 p-3 bg-slate-50/70"></div>
           <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
@@ -576,7 +666,7 @@
         </div>
 
         <div class="card overflow-hidden">
-          <div id="logsMobileList" class="md:hidden divide-y divide-slate-100"></div>
+          <div id="logsMobileList" class="md:hidden space-y-3 p-3 bg-slate-50/70"></div>
           <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
@@ -600,18 +690,33 @@
 
     <!-- TAB 4: RECEIPTS -->
     <section id="tab-receipts" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="card p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tổng lượt nhập kho</p>
-          <p id="recKpiCount" class="text-2xl font-bold text-[#0f2d59] mt-1">0 lượt</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+        <div class="card kpi-card p-4 sm:p-5 border-l-4 border-l-[#0f2d59] flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tổng lượt nhập kho</p>
+            <p id="recKpiCount" class="text-2xl font-extrabold text-[#0f2d59] mt-1 tabular-nums">0 lượt</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#0f2d59] flex items-center justify-center shrink-0">
+            <i data-lucide="package-check" class="w-5 h-5"></i>
+          </div>
         </div>
-        <div class="card p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Giấy in đã nhập</p>
-          <p id="recKpiPaper" class="text-2xl font-bold text-sky-700 mt-1">0 thùng</p>
+        <div class="card kpi-card p-4 sm:p-5 border-l-4 border-l-sky-600 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Giấy in đã nhập</p>
+            <p id="recKpiPaper" class="text-2xl font-extrabold text-sky-700 mt-1 tabular-nums">0 thùng</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
         </div>
-        <div class="card p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Mực in đã nhập</p>
-          <p id="recKpiInk" class="text-2xl font-bold text-violet-700 mt-1">0 hộp</p>
+        <div class="card kpi-card p-4 sm:p-5 border-l-4 border-l-violet-600 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Mực in đã nhập</p>
+            <p id="recKpiInk" class="text-2xl font-extrabold text-violet-700 mt-1 tabular-nums">0 hộp</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+            <i data-lucide="printer" class="w-5 h-5"></i>
+          </div>
         </div>
       </div>
 
@@ -621,11 +726,11 @@
             <h2 class="text-sm sm:text-base font-bold text-slate-800">Lịch sử nhập kho từ Văn phòng</h2>
             <p class="text-xs text-slate-500">Mỗi khi ghi nhận phiếu nhập mới, tồn kho tự động cộng dồn tương ứng</p>
           </div>
-          <button id="btnOpenReceiptTab" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center gap-1.5 w-fit">
+          <button id="btnOpenReceiptTab" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm inline-flex items-center gap-1.5 w-fit transition">
             <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Ghi nhận nhập kho mới
           </button>
         </div>
-        <div id="receiptsMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div id="receiptsMobileList" class="md:hidden space-y-3 p-3 bg-slate-50/70"></div>
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200">
@@ -648,7 +753,7 @@
     <!-- TAB 5: REPORTS & DEPARTMENTS -->
     <section id="tab-reports" class="tab-panel hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 no-print">
-        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 border border-slate-200/80">
           <button type="button" data-rep-sub="forecast" class="rep-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2d59] text-white inline-flex items-center gap-1.5">
             <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i> Dự trù mua sắm &amp; Xin cấp
           </button>
@@ -698,7 +803,7 @@
             </div>
           </div>
 
-          <div id="fcOfficeMobileList" class="md:hidden divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+          <div id="fcOfficeMobileList" class="md:hidden space-y-3"></div>
           <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
@@ -746,7 +851,7 @@
             </div>
           </div>
 
-          <div id="fcNypMobileList" class="md:hidden divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+          <div id="fcNypMobileList" class="md:hidden space-y-3"></div>
           <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200">
@@ -808,7 +913,7 @@
           </div>
         </div>
 
-        <div id="reportMobileList" class="md:hidden divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+        <div id="reportMobileList" class="md:hidden space-y-3"></div>
         <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200">
@@ -886,94 +991,277 @@
   </div>
 
   <!-- Modal Add/Edit Log -->
-  <div id="logModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
-      <div class="px-5 py-4 bg-[#0f2d59] text-white flex items-center justify-between">
-        <h3 id="logModalTitle" class="text-base font-bold">Ghi nhận cấp phát mới</h3>
-        <button id="btnCloseLogModal" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <div id="logModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-[#0b2244] via-[#0f2d59] to-[#174480] text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="send" class="w-4 h-4 text-teal-300"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="logModalTitle" class="text-sm sm:text-base font-bold leading-tight">Ghi nhận cấp phát mới</h3>
+            <p class="text-[11px] text-teal-200 truncate">Tự động trừ tồn kho tương ứng sau khi lưu</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseLogModal" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 shrink-0" aria-label="Đóng">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <form id="logForm" class="p-5 space-y-4">
+
+      <form id="logForm" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-slate-50">
         <input type="hidden" id="editLogId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày cấp phát *</label>
-            <input id="inpDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+
+        <!-- Step 1: Vật tư & số lượng -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">1</span>
+              Chọn vật tư &amp; số lượng
+            </h4>
+            <span id="logUnitBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">ĐVT: Thùng</span>
           </div>
+
+          <select id="inpCategory" required class="hidden">
+            <option value="Giấy in">Giấy in</option>
+            <option value="Mực in">Mực in</option>
+            <option value="Nhu yếu phẩm">Nhu yếu phẩm</option>
+            <option value="VPP khác">VPP khác</option>
+          </select>
+          <div id="logCatGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-lcat="Giấy in" class="rec-cat-btn active py-2 px-2 rounded-xl text-xs font-medium text-center">Giấy in</button>
+            <button type="button" data-lcat="Mực in" class="rec-cat-btn py-2 px-2 rounded-xl text-xs font-medium text-center">Mực in</button>
+            <button type="button" data-lcat="Nhu yếu phẩm" class="rec-cat-btn py-2 px-2 rounded-xl text-xs font-medium text-center">Nhu yếu phẩm</button>
+            <button type="button" data-lcat="VPP khác" class="rec-cat-btn py-2 px-2 rounded-xl text-xs font-medium text-center">VPP khác</button>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Bộ phận *</label>
-            <select id="inpDept" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="GSKS">GSKS</option>
-              <option value="TTXNK">TTXNK</option>
-              <option value="QLT">QLT</option>
-              <option value="Máy soi">Máy soi</option>
-              <option value="Tổng hợp">Tổng hợp</option>
-              <option value="Văn thư">Văn thư</option>
-              <option value="Khác">Khác</option>
-            </select>
+            <p class="text-[11px] font-medium text-slate-500 mb-1.5">Chạm nhanh mã trong kho:</p>
+            <div id="logItemChipGrid" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-0.5"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label for="inpItem" class="block text-[11px] font-medium text-slate-500 mb-1">Hoặc gõ tên / mã *</label>
+              <input id="inpItem" type="text" required list="itemSuggestions" placeholder="VD: Giấy A4, CF276A..." class="w-full h-11 px-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <datalist id="itemSuggestions">
+                <option value="Giấy A4"></option>
+                <option value="CF276A"></option>
+                <option value="76A"></option>
+                <option value="CF280A"></option>
+                <option value="80A"></option>
+                <option value="TN3608 (Brother)"></option>
+                <option value="26A"></option>
+                <option value="05A"></option>
+                <option value="49A"></option>
+                <option value="53A"></option>
+                <option value="Nước suối chai nhỏ"></option>
+                <option value="Nước uống bình 19L"></option>
+                <option value="Giấy vệ sinh cuộn nhỏ"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="inpUnit" class="block text-[11px] font-medium text-slate-500 mb-1">ĐVT *</label>
+              <select id="inpUnit" required class="w-full h-11 px-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Thùng">Thùng</option>
+                <option value="Hộp">Hộp</option>
+                <option value="Ram">Ram</option>
+                <option value="Bình">Bình</option>
+                <option value="Cuộn">Cuộn</option>
+                <option value="Cái">Cái</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-1 space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+              <label for="inpQty" class="text-[11px] font-medium text-slate-500">Số lượng * <span class="text-slate-400">(âm = trả mực hỏng)</span></label>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-lqty="-1" class="qs-chip qs-neg px-2.5 py-1 rounded-lg text-[11px] font-bold">-1</button>
+                <button type="button" data-lqty="1" class="qs-chip px-2.5 py-1 rounded-lg text-[11px] font-bold">1</button>
+                <button type="button" data-lqty="2" class="qs-chip px-2.5 py-1 rounded-lg text-[11px] font-bold">2</button>
+                <button type="button" data-lqty="5" class="qs-chip px-2.5 py-1 rounded-lg text-[11px] font-bold">5</button>
+                <button type="button" data-lqty="10" class="qs-chip px-2.5 py-1 rounded-lg text-[11px] font-bold">10</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 w-full min-w-0">
+              <button type="button" id="btnLogQtyMinus" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-xl font-bold text-slate-700 shrink-0 select-none">−</button>
+              <input id="inpQty" type="number" step="1" required value="1" placeholder="1" class="flex-1 min-w-0 w-full h-11 px-3 text-xl font-bold text-center text-slate-900 border-2 border-slate-300 rounded-xl bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 tabular-nums" />
+              <button type="button" id="btnLogQtyPlus" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-xl font-bold text-slate-700 shrink-0 select-none">+</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Bộ phận & ngày cấp phát -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">2</span>
+            Bộ phận &amp; ngày cấp phát
+          </h4>
+
+          <select id="inpDept" required class="hidden">
+            <option value="GSKS">GSKS</option>
+            <option value="TTXNK">TTXNK</option>
+            <option value="QLT">QLT</option>
+            <option value="Máy soi">Máy soi</option>
+            <option value="Tổng hợp">Tổng hợp</option>
+            <option value="Văn thư">Văn thư</option>
+            <option value="Khác">Khác</option>
+          </select>
+          <div id="logDeptGrid" class="space-y-1.5">
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-ldept="GSKS" class="rec-chip active py-2 px-1 rounded-xl text-xs font-medium text-center truncate">GSKS</button>
+              <button type="button" data-ldept="TTXNK" class="rec-chip py-2 px-1 rounded-xl text-xs font-medium text-center truncate">TTXNK</button>
+              <button type="button" data-ldept="QLT" class="rec-chip py-2 px-1 rounded-xl text-xs font-medium text-center truncate">QLT</button>
+              <button type="button" data-ldept="Máy soi" class="rec-chip py-2 px-1 rounded-xl text-xs font-medium text-center truncate">Máy soi</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-ldept="Tổng hợp" class="rec-chip py-2 px-1 rounded-xl text-xs font-medium text-center truncate">Tổng hợp</button>
+              <button type="button" data-ldept="Văn thư" class="rec-chip py-2 px-1 rounded-xl text-xs font-medium text-center truncate">Văn thư</button>
+              <button type="button" data-ldept="Khác" class="rec-chip py-2 px-1 rounded-xl text-xs font-medium text-center truncate">Khác</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="inpDate" class="block text-[11px] font-medium text-slate-500 mb-1">Ngày cấp phát *</label>
+              <input id="inpDate" type="date" required class="w-full h-11 px-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="inpSubDept" class="block text-[11px] font-medium text-slate-500 mb-1">Điểm kho / Tổ chi tiết</label>
+              <input id="inpSubDept" type="text" placeholder="VD: ICD Sotrans, Transimex..." class="w-full h-11 px-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Người nhận / Ghi chú -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">3</span>
+            Người nhận / Ghi chú
+          </h4>
+          <input id="inpNote" type="text" placeholder="Họ tên người nhận hoặc lý do..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </section>
+
+      </form>
+
+      <!-- Sticky Footer: Preview + Actions always visible -->
+      <div class="shrink-0 bg-white border-t border-slate-200 p-3.5 space-y-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+        <div class="bg-slate-900 text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none mb-0.5">Xem trước cấp phát</div>
+            <div id="logPreviewText" class="text-xs sm:text-sm font-bold truncate">—</div>
+          </div>
+          <span id="logPreviewStock" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/15 text-teal-300 shrink-0 tabular-nums">—</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnCancelLogModal" class="px-4 h-11 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 shrink-0">Hủy</button>
+          <button type="submit" form="logForm" class="flex-1 h-11 px-4 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white shadow-sm inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Lưu ghi nhận</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cập nhật tồn kho nhanh (Mobile-first) -->
+  <div id="quickStockModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-[#0b2244] via-[#0f2d59] to-[#174480] text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-300"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold leading-tight">Cập nhật tồn kho nhanh</h3>
+            <p id="qsItemSubtitle" class="text-[11px] text-teal-200 truncate">—</p>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Điểm kho / Tổ chi tiết</label>
-            <input id="inpSubDept" type="text" placeholder="VD: ICD Sotrans, Kho Transimex..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nhóm vật tư *</label>
-            <select id="inpCategory" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="Giấy in">Giấy in</option>
-              <option value="Mực in">Mực in</option>
-              <option value="Nhu yếu phẩm">Nhu yếu phẩm</option>
-              <option value="VPP khác">VPP khác</option>
-            </select>
-          </div>
+        <button type="button" id="btnCloseQsModal" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 shrink-0" aria-label="Đóng">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="quickStockForm" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-slate-50">
+        <input type="hidden" id="qsItemId" value="" />
+        <input type="hidden" id="qsMode" value="set" />
+
+        <!-- Segmented Mode Switch -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/80">
+          <button type="button" data-qs-mode="set" class="qs-mode-btn active py-2 rounded-lg text-xs font-semibold text-center">
+            Đặt lại tồn
+          </button>
+          <button type="button" data-qs-mode="delta" class="qs-mode-btn py-2 rounded-lg text-xs font-semibold text-center">
+            Cộng / Trừ nhanh
+          </button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên vật tư / Mã mực *</label>
-            <input id="inpItem" type="text" required list="itemSuggestions" placeholder="VD: Giấy A4, CF276A, TN3608..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <datalist id="itemSuggestions">
-              <option value="Giấy A4"></option>
-              <option value="CF276A"></option>
-              <option value="76A"></option>
-              <option value="CF280A"></option>
-              <option value="80A"></option>
-              <option value="TN3608 (Brother)"></option>
-              <option value="26A"></option>
-              <option value="05A"></option>
-              <option value="49A"></option>
-              <option value="53A"></option>
-              <option value="Nước suối chai nhỏ"></option>
-              <option value="Nước uống bình 19L"></option>
-              <option value="Giấy vệ sinh cuộn nhỏ"></option>
-            </datalist>
+
+        <!-- Step 1: Numeric Input + Stepper + Presets -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="qsInputLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Số lượng tồn thực tế</span>
+            <span id="qsCurrentBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Hiện tại: 0</span>
           </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnQsMinus" class="w-12 h-12 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-xl font-bold text-slate-700 shrink-0 select-none">−</button>
+            <div class="flex-1 min-w-0 relative">
+              <input id="qsValueInput" type="number" step="1" inputmode="numeric" required placeholder="0" class="w-full h-12 px-3 text-2xl font-bold text-center text-slate-900 border-2 border-slate-300 rounded-xl bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 tabular-nums" />
+            </div>
+            <button type="button" id="btnQsPlus" class="w-12 h-12 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-xl font-bold text-slate-700 shrink-0 select-none">+</button>
+          </div>
+
+          <div id="qsDeltaSignRow" class="hidden flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">Đổi dấu nhanh trên điện thoại:</span>
+            <button type="button" id="btnQsToggleSign" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Đổi dấu (+/−)</button>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Số lượng *</label>
-            <input id="inpQty" type="number" step="1" required placeholder="1" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <p id="qsPresetsHint" class="text-[11px] font-medium text-slate-500 mb-1.5">Chạm nhanh số lượng:</p>
+            <div id="qsPresetsGrid" class="flex flex-wrap gap-1.5"></div>
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        </section>
+
+        <!-- Step 2: Min threshold + Quick Note -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label for="qsMinInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Mức tối thiểu (min)</label>
+              <input id="qsMinInput" type="number" min="0" step="1" inputmode="numeric" class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+            </div>
+            <div class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded-xl py-2 px-2 text-center truncate" id="qsUnitDisplay">ĐVT</div>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Đơn vị tính *</label>
-            <select id="inpUnit" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="Thùng">Thùng</option>
-              <option value="Hộp">Hộp</option>
-              <option value="Ram">Ram</option>
-              <option value="Bình">Bình</option>
-              <option value="Cuộn">Cuộn</option>
-              <option value="Cái">Cái</option>
-            </select>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="qsNoteInput" class="block text-[11px] font-semibold text-slate-600">Ghi chú kiểm kê / cập nhật</label>
+              <button type="button" id="btnQsQuickNote" class="text-[11px] font-semibold text-teal-700 hover:underline whitespace-nowrap">+ Hôm nay</button>
+            </div>
+            <input id="qsNoteInput" type="text" placeholder="Để trống nếu giữ nguyên ghi chú cũ..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Người nhận / Ghi chú</label>
-            <input id="inpNote" type="text" placeholder="Họ tên người nhận hoặc lý do..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </section>
+
+        <!-- Live Preview Summary Bar -->
+        <div id="qsPreviewBar" class="bg-slate-900 text-white rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Xem trước sau khi lưu</div>
+            <div id="qsPreviewText" class="text-sm font-bold truncate">—</div>
           </div>
+          <span id="qsPreviewDelta" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/15 text-teal-300 shrink-0 tabular-nums">0</span>
         </div>
-        <p class="text-xs text-slate-500">Mẹo: Nhập số lượng âm (VD: <code>-2</code>) nếu là trả lại hộp mực hỏng. Khi xuất mới, tồn kho mặt hàng tương ứng sẽ tự động trừ.</p>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="btnCancelLogModal" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
-          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow">Lưu ghi nhận</button>
+
+        <!-- Actions -->
+        <div class="grid grid-cols-2 gap-2 pt-1 pb-1">
+          <button type="submit" class="py-3 px-3 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white shadow-sm inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Lưu tồn kho</span>
+          </button>
+          <button type="button" id="btnQsSaveNext" class="py-3 px-3 rounded-xl text-sm font-bold bg-[#0f2d59] hover:bg-[#1a417a] active:bg-[#0b2244] text-white shadow-sm inline-flex items-center justify-center gap-1.5">
+            <span>Lưu &amp; tiếp</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
         </div>
+        <button type="button" id="btnCancelQsModal" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700">Đóng / Hủy</button>
       </form>
     </div>
   </div>
@@ -1038,7 +1326,7 @@
         <button type="button" id="btnCloseReceiptModal" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <form id="receiptForm" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50">
+      <form id="receiptForm" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-slate-50">
         <!-- Import from Photo / Scan / PDF -->
         <section class="bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -1099,14 +1387,14 @@
             <div id="recItemChipGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 gap-2 items-end">
             <div class="col-span-2">
               <label class="block text-[11px] font-medium text-slate-500 mb-1">Hoặc gõ tên / mã mới *</label>
-              <input id="recItem" type="text" required list="itemSuggestions" placeholder="VD: Giấy A4, CF276A..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <input id="recItem" type="text" required list="itemSuggestions" placeholder="VD: Giấy A4, CF276A..." class="w-full h-11 px-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-1">ĐVT *</label>
-              <select id="recUnit" required class="w-full px-2 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <select id="recUnit" required class="w-full h-11 px-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
                 <option value="Thùng">Thùng</option>
                 <option value="Hộp">Hộp</option>
                 <option value="Ram">Ram</option>
@@ -1136,17 +1424,13 @@
                 <button type="button" data-rqpreset="50" class="rq-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200">50</button>
               </div>
             </div>
-            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1.5">
-              <button type="button" id="btnRecQtyMinus" aria-label="Giảm số lượng" class="w-11 h-10 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 flex items-center justify-center active:scale-95 transition">
-                <i data-lucide="minus" class="w-4 h-4"></i>
-              </button>
-              <div class="flex-1 flex items-center justify-center gap-1.5">
-                <input id="recQty" type="number" min="1" step="1" value="1" required inputmode="numeric" class="w-20 text-center text-lg font-extrabold text-[#0f2d59] bg-transparent focus:outline-none" />
-                <span id="recQtyUnitText" class="text-sm font-medium text-slate-500">Thùng</span>
+            <div class="flex items-center gap-2 w-full min-w-0">
+              <button type="button" id="btnRecQtyMinus" aria-label="Giảm số lượng" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-xl font-bold text-slate-700 shrink-0 select-none">−</button>
+              <div class="flex-1 min-w-0 relative flex items-center">
+                <input id="recQty" type="number" min="1" step="1" value="1" required inputmode="numeric" class="w-full min-w-0 h-11 px-3 text-xl font-bold text-center text-slate-900 border-2 border-slate-300 rounded-xl bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 tabular-nums" />
+                <span id="recQtyUnitText" class="hidden">Thùng</span>
               </div>
-              <button type="button" id="btnRecQtyPlus" aria-label="Tăng số lượng" class="w-11 h-10 rounded-lg bg-[#0f2d59] hover:bg-[#173f7a] text-white flex items-center justify-center active:scale-95 transition">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-              </button>
+              <button type="button" id="btnRecQtyPlus" aria-label="Tăng số lượng" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-xl font-bold text-slate-700 shrink-0 select-none">+</button>
             </div>
           </div>
         </section>
@@ -1159,16 +1443,16 @@
           </h4>
           <div>
             <label class="block text-[11px] font-medium text-slate-500 mb-1">Nguồn nhập *</label>
-            <input id="recSupplier" type="text" required value="Văn phòng Hải quan khu vực II" class="w-full px-3 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input id="recSupplier" type="text" required value="Văn phòng Hải quan khu vực II" class="w-full h-11 px-3 text-sm font-medium border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-1">Ngày nhận hàng *</label>
-              <input id="recDate" type="date" required class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <input id="recDate" type="date" required class="w-full h-11 px-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-1">Đợt / Số phiếu</label>
-              <input id="recRef" type="text" placeholder="VD: Đợt T01/2027" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <input id="recRef" type="text" placeholder="VD: Đợt T01/2027" class="w-full h-11 px-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
           </div>
         </section>
@@ -1179,24 +1463,28 @@
             <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">3</span>
             Người nhận / ghi chú
           </h4>
-          <input id="recNote" type="text" placeholder="VD: Đã nhận đủ theo phiếu..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="recNote" type="text" placeholder="VD: Đã nhận đủ theo phiếu..." class="w-full h-11 px-3 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </section>
 
-        <!-- Live Stock Preview Bar -->
-        <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <i data-lucide="trending-up" class="w-4 h-4 text-teal-300 shrink-0"></i>
-            <span id="recLiveSummary" class="truncate font-medium">Chọn vật tư để xem tồn kho sau nhập</span>
-          </div>
-        </div>
+      </form>
 
-        <div class="grid grid-cols-3 gap-2 pt-1 pb-2">
-          <button type="button" id="btnCancelReceiptModal" class="py-3 rounded-xl text-sm font-semibold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100">Hủy</button>
-          <button type="submit" class="col-span-2 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-[#0f2d59] to-[#174480] hover:from-[#13386d] hover:to-[#1d5196] text-white shadow-md inline-flex items-center justify-center gap-1.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Xác nhận nhập kho
+      <!-- Sticky Footer: Preview + Actions always visible (matching #logModal) -->
+      <div class="shrink-0 bg-white border-t border-slate-200 p-3.5 space-y-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+        <div class="bg-slate-900 text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none mb-0.5">Xem trước nhập kho</div>
+            <div id="recLiveSummary" class="text-xs sm:text-sm font-bold truncate">Chọn vật tư để xem tồn kho sau nhập</div>
+          </div>
+          <i data-lucide="trending-up" class="w-4 h-4 text-teal-300 shrink-0"></i>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnCancelReceiptModal" class="px-4 h-11 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 shrink-0">Hủy</button>
+          <button type="submit" form="receiptForm" class="flex-1 h-11 px-4 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white shadow-sm inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Xác nhận nhập kho</span>
           </button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -1927,25 +2215,23 @@ function doPost(e) {
       }
       if (mobLogs) {
         mobLogs.innerHTML = filtered.map(l => `
-          <div class="p-3.5 space-y-1.5 bg-white">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <span class="text-sm font-bold text-slate-800">${escapeHtml(l.dept)}</span>
-                ${l.subDept ? `<span class="text-xs text-slate-500">• ${escapeHtml(l.subDept)}</span>` : ''}
-                ${qtyBadge(l.category, l.qty)}
+          <div class="card p-4 space-y-2.5 ${l.qty < 0 ? 'border-l-4 border-l-amber-400' : ''}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(l.item)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(l.dept)}${l.subDept ? ` • ${escapeHtml(l.subDept)}` : ''} • ${fmtDate(l.date)}</div>
               </div>
-              <span class="text-sm font-bold whitespace-nowrap shrink-0 ${l.qty < 0 ? 'text-amber-700' : 'text-[#0f2d59]'}">${l.qty} <span class="text-[11px] font-normal text-slate-500">${escapeHtml(l.unit)}</span></span>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-extrabold tabular-nums leading-none ${l.qty < 0 ? 'text-amber-600' : 'text-[#0f2d59]'}">${l.qty}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(l.unit)}</div>
+              </div>
             </div>
-            <div class="text-xs text-slate-700 font-medium">${escapeHtml(l.item)}</div>
-            <div class="flex items-center justify-between gap-2 pt-0.5">
-              <div class="text-[11px] text-slate-500 min-w-0 truncate">
-                ${fmtDate(l.date)}${l.person ? ` • ${escapeHtml(l.person)}` : ''}
-                ${l.note ? ` • ${escapeHtml(l.note)}` : ''}
-              </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div class="text-xs text-slate-500 min-w-0 truncate">${l.person ? escapeHtml(l.person) : (l.note ? escapeHtml(l.note) : escapeHtml(l.category))}</div>
               <div class="flex items-center gap-2 shrink-0 no-print">
-                ${l.signature ? `<button type="button" onclick="openSigView('${escapeHtml(l.person || 'Người nhận')}', '${fmtDate(l.date)}', '${l.id}', 'log')" class="rounded border border-slate-200 bg-white px-1 py-0.5" title="Xem chữ ký"><img src="${l.signature}" alt="Ký" class="h-5 max-w-[52px] object-contain" /></button>` : ''}
-                <button type="button" onclick="openEditLog(${l.id})" class="p-1.5 rounded-lg bg-slate-50 text-slate-600 active:bg-slate-200" title="Sửa"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="deleteLog(${l.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 active:bg-rose-100" title="Xóa & hoàn kho"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                ${l.signature ? `<button type="button" onclick="openSigView('${escapeHtml(l.person || 'Người nhận')}', '${fmtDate(l.date)}', '${l.id}', 'log')" class="rounded-lg border border-slate-200 bg-white px-1.5 py-1" title="Xem chữ ký"><img src="${l.signature}" alt="Ký" class="h-5 max-w-[52px] object-contain" /></button>` : ''}
+                <button type="button" onclick="openEditLog(${l.id})" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center" title="Sửa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button type="button" onclick="deleteLog(${l.id})" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center" title="Xóa & hoàn kho"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
             </div>
           </div>
@@ -2018,36 +2304,41 @@ function doPost(e) {
           const pct = Math.min(100, Math.round((it.stock / Math.max(1, it.min * 2)) * 100));
           const barColor = it.stock === 0 ? 'bg-rose-500' : (it.stock <= it.min ? 'bg-amber-500' : 'bg-emerald-500');
           const stBadge = it.stock === 0
-            ? '<span class="badge badge-danger">ĐÃ HẾT</span>'
-            : (it.stock <= it.min ? '<span class="badge badge-warn">Sắp hết</span>' : '<span class="badge badge-ok">Đủ dùng</span>');
+            ? '<span class="badge badge-danger text-xs px-2.5 py-1">ĐÃ HẾT</span>'
+            : (it.stock <= it.min ? '<span class="badge badge-warn text-xs px-2.5 py-1">Sắp hết</span>' : '<span class="badge badge-ok text-xs px-2.5 py-1">Đủ dùng</span>');
+          const borderAccent = it.stock === 0 ? 'border-l-4 border-l-rose-500' : (it.stock <= it.min ? 'border-l-4 border-l-amber-400' : '');
           return `
-            <div class="p-3.5 space-y-2.5 bg-white">
-              <div class="flex items-start justify-between gap-2">
+            <div class="card p-4 space-y-3 ${borderAccent}">
+              <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(it.name)}</div>
-                  <div class="flex items-center gap-1.5 flex-wrap mt-1">
-                    ${catBadge(it.category)}
+                  <div class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(it.name)}</div>
+                  <div class="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
+                    <span>${escapeHtml(it.category)}</span>
+                    <span>•</span>
                     ${countDateBadge(it.note)}
                   </div>
                 </div>
                 <div class="shrink-0">${stBadge}</div>
               </div>
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-baseline justify-between text-xs mb-1">
-                    <span class="text-base font-bold text-slate-900">${it.stock} <span class="text-xs font-normal text-slate-500">${escapeHtml(it.unit)}</span></span>
-                    <button type="button" onclick="editMinInline(this, '${it.id}')" class="text-slate-400 hover:text-[#0f2d59] underline text-[11px]">min ${it.min}</button>
+
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <button type="button" onclick="openQuickStockModal('${it.id}')" class="text-left group flex-1 min-w-0" title="Chạm để nhập số lượng nhanh">
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-3xl font-extrabold text-[#0f2d59] tabular-nums leading-none">${it.stock}</span>
+                    <span class="text-sm font-medium text-slate-500">${escapeHtml(it.unit)}</span>
                   </div>
-                  <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full rounded-full ${barColor}" style="width:${pct}%"></div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="adjustInv('${it.id}', -1)" class="w-8 h-8 rounded-lg border border-slate-300 bg-slate-50 active:bg-slate-200 text-sm font-bold text-slate-700">−</button>
-                  <button type="button" onclick="adjustInv('${it.id}', 1)" class="w-8 h-8 rounded-lg border border-slate-300 bg-slate-50 active:bg-slate-200 text-sm font-bold text-slate-700">+</button>
-                </div>
+                  <div class="text-xs text-slate-400 mt-1">Định mức tối thiểu: ${it.min} ${escapeHtml(it.unit)}</div>
+                </button>
+                <button type="button" onclick="openQuickStockModal('${it.id}')" class="h-11 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white text-sm font-bold shadow-sm inline-flex items-center gap-1.5 shrink-0">
+                  <i data-lucide="pencil-line" class="w-4 h-4"></i>
+                  <span>Cập nhật</span>
+                </button>
               </div>
-              ${it.note ? `<p class="text-[11px] text-slate-500 leading-snug">${escapeHtml(it.note)}</p>` : ''}
+
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full ${barColor} transition-all" style="width:${pct}%"></div>
+              </div>
+              ${it.note ? `<p class="text-xs text-slate-500 leading-relaxed truncate">${escapeHtml(it.note)}</p>` : ''}
             </div>
           `;
         }).join('');
@@ -2064,7 +2355,7 @@ function doPost(e) {
             <td class="px-4 py-2.5">${catBadge(it.category)}</td>
             <td class="px-4 py-2.5">
               <div class="flex items-baseline justify-between gap-2 text-xs mb-1">
-                <span class="font-bold text-slate-900">${it.stock} <span class="font-normal text-slate-500">${escapeHtml(it.unit)}</span></span>
+                <button type="button" onclick="openQuickStockModal('${it.id}')" class="inline-flex items-baseline gap-1 font-bold text-slate-900 hover:text-teal-700 hover:underline decoration-teal-400 underline-offset-2 tabular-nums" title="Bấm để nhập số lượng nhanh">${it.stock} <span class="font-normal text-slate-500">${escapeHtml(it.unit)}</span></button>
                 <button type="button" onclick="editMinInline(this, '${it.id}')" class="text-slate-400 hover:text-[#0f2d59] hover:underline" title="Bấm để chỉnh ngưỡng min">min ${it.min}</button>
               </div>
               <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -2075,12 +2366,17 @@ function doPost(e) {
             <td class="px-4 py-2.5">${stBadge}</td>
             <td class="px-4 py-2.5 text-xs text-slate-500 max-w-[210px] truncate" title="${escapeHtml(it.note)}">${escapeHtml(it.note || '—')}</td>
             <td class="px-4 py-2.5 text-right whitespace-nowrap">
-              <button onclick="adjustInv('${it.id}', -1)" class="w-6 h-6 rounded border border-slate-200 hover:bg-slate-100 text-xs font-bold">−</button>
-              <button onclick="adjustInv('${it.id}', 1)" class="w-6 h-6 rounded border border-slate-200 hover:bg-slate-100 text-xs font-bold ml-1">+</button>
+              <button type="button" onclick="adjustInv('${it.id}', -1)" class="w-7 h-7 rounded-md border border-slate-200 hover:bg-slate-100 text-xs font-bold" title="Giảm 1">−</button>
+              <button type="button" onclick="adjustInv('${it.id}', 1)" class="w-7 h-7 rounded-md border border-slate-200 hover:bg-slate-100 text-xs font-bold ml-1" title="Tăng 1">+</button>
+              <button type="button" onclick="openQuickStockModal('${it.id}')" class="h-7 px-2 rounded-md border border-teal-200 bg-teal-50 hover:bg-teal-100 text-[11px] font-semibold text-teal-800 ml-1.5 inline-flex items-center gap-1 align-middle" title="Nhập số lượng nhanh">
+                <i data-lucide="pencil-line" class="w-3 h-3"></i>
+                <span>Nhập</span>
+              </button>
             </td>
           </tr>
         `;
       }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function editMinInline(btn, id) {
@@ -2117,6 +2413,248 @@ function doPost(e) {
       showToast(`Đã cập nhật tồn kho: ${it.name} = ${it.stock} ${it.unit}`);
     }
 
+    let _qsCurrentItemId = null;
+
+    function getTodayVN() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function openQuickStockModal(id) {
+      const it = inventory.find(x => x.id === id);
+      if (!it) return;
+      _qsCurrentItemId = it.id;
+
+      document.getElementById('qsItemId').value = it.id;
+      document.getElementById('qsItemSubtitle').textContent = `${it.name} · ${it.category} · ${it.unit}`;
+      document.getElementById('qsCurrentBadge').textContent = `Hiện tại: ${it.stock} ${it.unit}`;
+      document.getElementById('qsUnitDisplay').textContent = it.unit;
+      document.getElementById('qsMinInput').value = String(it.min ?? 0);
+      document.getElementById('qsNoteInput').value = it.note || '';
+
+      setQsMode('set', false);
+      const inp = document.getElementById('qsValueInput');
+      inp.value = String(it.stock);
+      updateQsPreview();
+
+      const modal = document.getElementById('quickStockModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        inp.focus();
+        if (typeof inp.select === 'function') inp.select();
+      }, 60);
+    }
+
+    function closeQuickStockModal() {
+      const modal = document.getElementById('quickStockModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      _qsCurrentItemId = null;
+    }
+
+    function setQsMode(mode, resetInput = true) {
+      const it = inventory.find(x => x.id === _qsCurrentItemId);
+      document.getElementById('qsMode').value = mode;
+      document.querySelectorAll('#quickStockModal [data-qs-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qsMode === mode);
+      });
+
+      const label = document.getElementById('qsInputLabel');
+      const hint = document.getElementById('qsPresetsHint');
+      const signRow = document.getElementById('qsDeltaSignRow');
+      const inp = document.getElementById('qsValueInput');
+
+      if (mode === 'set') {
+        label.textContent = 'Số lượng tồn thực tế';
+        hint.textContent = 'Chạm nhanh số tồn thực tế:';
+        signRow.classList.add('hidden');
+        inp.min = '0';
+        inp.placeholder = '0';
+        if (resetInput && it) inp.value = String(it.stock);
+      } else {
+        label.textContent = 'Số lượng cộng / trừ (+/-)';
+        hint.textContent = 'Chạm nhanh mức điều chỉnh:';
+        signRow.classList.remove('hidden');
+        inp.removeAttribute('min');
+        inp.placeholder = 'VD: +10 hoặc -3';
+        if (resetInput) inp.value = '0';
+      }
+
+      renderQsChips(mode);
+      updateQsPreview();
+      if (resetInput) {
+        setTimeout(() => {
+          inp.focus();
+          if (typeof inp.select === 'function') inp.select();
+        }, 20);
+      }
+    }
+
+    function renderQsChips(mode) {
+      const grid = document.getElementById('qsPresetsGrid');
+      const currentVal = parseInt(document.getElementById('qsValueInput').value, 10);
+      const presets = mode === 'set'
+        ? [0, 5, 10, 15, 20, 30, 50]
+        : [-10, -5, -1, 1, 5, 10, 20];
+
+      grid.innerHTML = presets.map(v => {
+        const cls = ['qs-chip', 'px-3', 'py-2', 'rounded-xl', 'text-xs', 'font-bold', 'tabular-nums'];
+        let text = String(v);
+        if (mode === 'delta') {
+          if (v < 0) cls.push('qs-neg');
+          else { cls.push('qs-pos'); text = `+${v}`; }
+        }
+        if (currentVal === v) cls.push('active');
+        return `<button type="button" data-qs-preset="${v}" class="${cls.join(' ')}">${text}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-qs-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseInt(btn.dataset.qsPreset, 10);
+          const inp = document.getElementById('qsValueInput');
+          inp.value = String(val);
+          highlightQsChips();
+          updateQsPreview();
+        });
+      });
+    }
+
+    function highlightQsChips() {
+      const cur = parseInt(document.getElementById('qsValueInput').value, 10);
+      document.querySelectorAll('#qsPresetsGrid [data-qs-preset]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.qsPreset, 10) === cur);
+      });
+    }
+
+    function computeQsTarget() {
+      const it = inventory.find(x => x.id === _qsCurrentItemId);
+      if (!it) return null;
+      const mode = document.getElementById('qsMode').value;
+      const raw = parseInt(document.getElementById('qsValueInput').value, 10);
+      const val = Number.isNaN(raw) ? 0 : raw;
+      const nextStock = mode === 'set' ? Math.max(0, val) : Math.max(0, Number(it.stock) + val);
+      const diff = nextStock - Number(it.stock);
+      return { it, mode, val, nextStock, diff };
+    }
+
+    function updateQsPreview() {
+      const info = computeQsTarget();
+      if (!info) return;
+      const { it, nextStock, diff } = info;
+      const previewText = document.getElementById('qsPreviewText');
+      const previewDelta = document.getElementById('qsPreviewDelta');
+      const minVal = Math.max(0, parseInt(document.getElementById('qsMinInput').value, 10) || 0);
+
+      previewText.textContent = `${it.name}: ${it.stock} → ${nextStock} ${it.unit}`;
+      previewDelta.textContent = diff > 0 ? `+${diff}` : String(diff);
+
+      previewDelta.className = 'text-xs font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums ';
+      if (nextStock === 0) {
+        previewDelta.className += 'bg-rose-500/25 text-rose-200';
+      } else if (nextStock <= minVal) {
+        previewDelta.className += 'bg-amber-500/25 text-amber-200';
+      } else if (diff > 0) {
+        previewDelta.className += 'bg-emerald-500/25 text-emerald-200';
+      } else if (diff < 0) {
+        previewDelta.className += 'bg-sky-500/25 text-sky-200';
+      } else {
+        previewDelta.className += 'bg-white/15 text-slate-300';
+      }
+      highlightQsChips();
+    }
+
+    (function bindQuickStockModalEvents() {
+      const modal = document.getElementById('quickStockModal');
+      if (!modal) return;
+      document.getElementById('btnCloseQsModal').addEventListener('click', closeQuickStockModal);
+      document.getElementById('btnCancelQsModal').addEventListener('click', closeQuickStockModal);
+      modal.addEventListener('click', e => {
+        if (e.target === modal) closeQuickStockModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeQuickStockModal();
+      });
+
+      document.querySelectorAll('#quickStockModal [data-qs-mode]').forEach(btn => {
+        btn.addEventListener('click', () => setQsMode(btn.dataset.qsMode, true));
+      });
+
+      const inp = document.getElementById('qsValueInput');
+      inp.addEventListener('input', updateQsPreview);
+      document.getElementById('qsMinInput').addEventListener('input', updateQsPreview);
+
+      document.getElementById('btnQsMinus').addEventListener('click', () => {
+        const mode = document.getElementById('qsMode').value;
+        const cur = parseInt(inp.value, 10) || 0;
+        const next = mode === 'set' ? Math.max(0, cur - 1) : cur - 1;
+        inp.value = String(next);
+        updateQsPreview();
+      });
+      document.getElementById('btnQsPlus').addEventListener('click', () => {
+        const cur = parseInt(inp.value, 10) || 0;
+        inp.value = String(cur + 1);
+        updateQsPreview();
+      });
+      document.getElementById('btnQsToggleSign').addEventListener('click', () => {
+        const cur = parseInt(inp.value, 10) || 0;
+        inp.value = String(cur === 0 ? -1 : -cur);
+        updateQsPreview();
+      });
+
+      document.getElementById('btnQsQuickNote').addEventListener('click', () => {
+        const noteInp = document.getElementById('qsNoteInput');
+        noteInp.value = `Cập nhật thực tế ${getTodayVN()}`;
+        noteInp.focus();
+      });
+
+      const commitQuickStock = (advanceNext) => {
+        const info = computeQsTarget();
+        if (!info) return;
+        const { it, nextStock, diff } = info;
+        const newMin = Math.max(0, parseInt(document.getElementById('qsMinInput').value, 10) || 0);
+        const newNote = document.getElementById('qsNoteInput').value.trim();
+
+        const currentVisibleIds = inventory.filter(x => {
+          if (invGroupFilter === 'primary' && x.category !== 'Giấy in' && x.category !== 'Mực in') return false;
+          if (invGroupFilter === 'nyp' && x.category !== 'Nhu yếu phẩm') return false;
+          if (invGroupFilter === 'vpp' && x.category !== 'VPP khác') return false;
+          if (invGroupFilter === 'low' && x.stock > x.min) return false;
+          const q = (document.getElementById('searchInventory')?.value || '').trim().toLowerCase();
+          if (q && !`${x.name} ${x.category} ${x.note}`.toLowerCase().includes(q)) return false;
+          return true;
+        }).map(x => x.id);
+        const curIdx = currentVisibleIds.indexOf(it.id);
+
+        it.stock = nextStock;
+        it.min = newMin;
+        if (newNote !== '') it.note = newNote;
+        saveState();
+        renderAll();
+        const diffLabel = diff > 0 ? `+${diff}` : (diff < 0 ? String(diff) : 'không đổi');
+        showToast(`Đã lưu ${it.name}: ${it.stock} ${it.unit} (${diffLabel})`);
+
+        if (advanceNext && currentVisibleIds.length > 1 && curIdx !== -1 && curIdx + 1 < currentVisibleIds.length) {
+          openQuickStockModal(currentVisibleIds[curIdx + 1]);
+        } else {
+          if (advanceNext && curIdx + 1 >= currentVisibleIds.length) {
+            showToast('Đã kiểm kê đến mặt hàng cuối trong danh sách!');
+          }
+          closeQuickStockModal();
+        }
+      };
+
+      document.getElementById('quickStockForm').addEventListener('submit', e => {
+        e.preventDefault();
+        commitQuickStock(false);
+      });
+      document.getElementById('btnQsSaveNext').addEventListener('click', () => commitQuickStock(true));
+    })();
+
     function renderReceiptsTable() {
       const recPaper = receipts.filter(r => r.category === 'Giấy in').reduce((s, r) => s + Number(r.qty || 0), 0);
       const recInk = receipts.filter(r => r.category === 'Mực in').reduce((s, r) => s + Number(r.qty || 0), 0);
@@ -2147,17 +2685,20 @@ function doPost(e) {
       `).join('');
       if (mobRec) {
         mobRec.innerHTML = sorted.map(r => `
-          <div class="p-3.5 space-y-1.5 bg-white">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                ${catBadge(r.category)}
-                <span class="text-sm font-semibold text-slate-800">${escapeHtml(r.item)}</span>
+          <div class="card p-4 space-y-2.5 border-l-4 border-l-sky-500">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(r.item)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.category)} • ${fmtDate(r.date)}</div>
               </div>
-              <span class="text-sm font-bold text-sky-700 whitespace-nowrap shrink-0">+${r.qty} <span class="text-[11px] font-normal text-slate-500">${escapeHtml(r.unit)}</span></span>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-extrabold text-sky-700 tabular-nums leading-none">+${r.qty}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(r.unit)}</div>
+              </div>
             </div>
-            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-              <span class="truncate">${fmtDate(r.date)}${r.ref ? ` • ${escapeHtml(r.ref)}` : ''}${r.note ? ` • ${escapeHtml(r.note)}` : ''}</span>
-              <button type="button" onclick="deleteReceipt(${r.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 active:bg-rose-100 shrink-0 no-print" title="Xóa & hoàn tồn kho"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <span class="text-xs text-slate-500 truncate">${escapeHtml(r.ref || r.note || 'Đã nhập kho')}</span>
+              <button type="button" onclick="deleteReceipt(${r.id})" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center shrink-0 no-print" title="Xóa & hoàn tồn kho"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
         `).join('');
@@ -2240,27 +2781,28 @@ function doPost(e) {
       const mobFco = document.getElementById('fcOfficeMobileList');
       if (mobFco) {
         mobFco.innerHTML = oVisible.length ? oVisible.map(({ it, avgMonth, demand, finalReq }) => `
-          <div class="p-3.5 space-y-2 ${finalReq > 0 ? 'bg-sky-50/35' : 'bg-white'}">
-            <div class="flex items-start justify-between gap-2">
+          <div class="card p-4 space-y-2.5 ${finalReq > 0 ? 'border-l-4 border-l-sky-500' : ''}">
+            <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  ${catBadge(it.category)}
-                  <span class="text-sm font-semibold text-slate-800">${escapeHtml(it.name)}</span>
-                </div>
-                <div class="mt-1">${countDateBadge(it.note)}</div>
+                <div class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(it.name)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Tồn: <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-800'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-[10px] uppercase text-slate-400">SL xin cấp</div>
-                <input type="number" min="0" value="${finalReq}" data-fc-office-id="${it.id}" class="mt-0.5 w-16 px-2 py-1 text-right text-sm font-bold border ${finalReq > 0 ? 'border-sky-400 text-sky-900 bg-white' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <div class="text-[10px] uppercase font-semibold text-slate-400 mb-0.5">Xin cấp</div>
+                <input type="number" min="0" inputmode="numeric" value="${finalReq}" data-fc-office-id="${it.id}" class="w-20 h-10 px-2 text-center text-base font-extrabold border-2 ${finalReq > 0 ? 'border-sky-500 text-sky-900 bg-sky-50/40' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums" />
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-slate-100">
-              <div><span class="text-slate-400">TB/tháng:</span> <strong class="text-slate-700">${avgMonth.toFixed(1)}</strong></div>
-              <div><span class="text-slate-400">Nhu cầu:</span> <strong class="text-slate-700">${demand}</strong></div>
-              <div class="text-right"><span class="text-slate-400">Tồn:</span> <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
-            </div>
+            <details class="text-xs text-slate-500 border-t border-slate-100 pt-2">
+              <summary class="cursor-pointer font-medium text-slate-600 select-none">Xem chi tiết tính toán</summary>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+                <div>TB/tháng: <strong class="text-slate-800">${avgMonth.toFixed(1)}</strong></div>
+                <div>Nhu cầu kỳ: <strong class="text-slate-800">${demand}</strong></div>
+                <div class="col-span-2 flex items-center gap-1.5">${countDateBadge(it.note)}</div>
+                ${it.note ? `<div class="col-span-2 text-[11px] text-slate-400">${escapeHtml(it.note)}</div>` : ''}
+              </div>
+            </details>
           </div>
-        `).join('') : '<div class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Tồn kho hiện tại đã đủ dùng cho kỳ dự trù này!</div>';
+        `).join('') : '<div class="card px-4 py-6 text-center text-sm text-emerald-700 font-medium">Tồn kho hiện tại đã đủ dùng cho kỳ dự trù này!</div>';
       }
       document.querySelectorAll('[data-fc-office-id]').forEach(inp => {
         inp.addEventListener('change', e => {
@@ -2308,24 +2850,27 @@ function doPost(e) {
       const mobFcn = document.getElementById('fcNypMobileList');
       if (mobFcn) {
         mobFcn.innerHTML = nVisible.length ? nVisible.map(({ it, scope, estMonth, demand, finalBuy }) => `
-          <div class="p-3.5 space-y-2 ${finalBuy > 0 ? 'bg-emerald-50/35' : 'bg-white'}">
-            <div class="flex items-start justify-between gap-2">
+          <div class="card p-4 space-y-2.5 ${finalBuy > 0 ? 'border-l-4 border-l-emerald-500' : ''}">
+            <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(it.name)}</div>
-                <div class="mt-1"><span class="badge ${scope === '13' ? 'badge-paper' : 'badge-nyp'}">${scope === '13' ? '13 người' : '~25 chung'}</span></div>
+                <div class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(it.name)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Tồn: <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-800'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-[10px] uppercase text-slate-400">Cần mua</div>
-                <input type="number" min="0" value="${finalBuy}" data-fc-nyp-id="${it.id}" class="mt-0.5 w-16 px-2 py-1 text-right text-sm font-bold border ${finalBuy > 0 ? 'border-emerald-400 text-emerald-900 bg-white' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <div class="text-[10px] uppercase font-semibold text-slate-400 mb-0.5">Cần mua</div>
+                <input type="number" min="0" inputmode="numeric" value="${finalBuy}" data-fc-nyp-id="${it.id}" class="w-20 h-10 px-2 text-center text-base font-extrabold border-2 ${finalBuy > 0 ? 'border-emerald-500 text-emerald-900 bg-emerald-50/40' : 'border-slate-200 text-slate-500 bg-slate-50'} rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-slate-100">
-              <div><span class="text-slate-400">TB/tháng:</span> <strong class="text-slate-700">${estMonth.toFixed(1)}</strong></div>
-              <div><span class="text-slate-400">Nhu cầu:</span> <strong class="text-slate-700">${demand}</strong></div>
-              <div class="text-right"><span class="text-slate-400">Tồn:</span> <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
-            </div>
+            <details class="text-xs text-slate-500 border-t border-slate-100 pt-2">
+              <summary class="cursor-pointer font-medium text-slate-600 select-none">Xem chi tiết tính toán</summary>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+                <div>TB/tháng: <strong class="text-slate-800">${estMonth.toFixed(1)}</strong></div>
+                <div>Nhu cầu kỳ: <strong class="text-slate-800">${demand}</strong></div>
+                <div class="col-span-2">Nhóm định mức: <strong class="text-slate-800">${scope === '13' ? '13 người trực tiếp' : '~25 người không gian chung'}</strong></div>
+              </div>
+            </details>
           </div>
-        `).join('') : '<div class="px-4 py-6 text-center text-xs text-emerald-700 font-medium">Toàn bộ nhu yếu phẩm hiện có đủ dùng cho kỳ dự trù này!</div>';
+        `).join('') : '<div class="card px-4 py-6 text-center text-sm text-emerald-700 font-medium">Toàn bộ nhu yếu phẩm hiện có đủ dùng cho kỳ dự trù này!</div>';
       }
       document.querySelectorAll('[data-fc-nyp-id]').forEach(inp => {
         inp.addEventListener('change', e => {
@@ -2383,22 +2928,22 @@ function doPost(e) {
       const mobRep = document.getElementById('reportMobileList');
       if (mobRep) {
         mobRep.innerHTML = rowsData.map(({ it, usedPeriod, avgMonth, suggest }) => `
-          <div class="p-3.5 space-y-2 ${suggest > 0 ? 'bg-amber-50/30' : 'bg-white'}">
-            <div class="flex items-start justify-between gap-2">
+          <div class="card p-4 space-y-2.5 ${suggest > 0 ? 'border-l-4 border-l-amber-400' : ''}">
+            <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  ${catBadge(it.category)}
-                  <span class="text-sm font-semibold text-slate-800">${escapeHtml(it.name)}</span>
-                </div>
-                <div class="mt-1">${countDateBadge(it.note)}</div>
+                <div class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(it.name)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Tồn: <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-800'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
               </div>
-              <span class="text-xs font-bold shrink-0 ${suggest > 0 ? 'text-rose-600' : 'text-emerald-700'}">${suggest > 0 ? `Nhập +${suggest}` : 'Đủ dùng'}</span>
+              <span class="text-sm font-extrabold px-3 py-1.5 rounded-xl shrink-0 ${suggest > 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${suggest > 0 ? `Nhập +${suggest}` : 'Đủ dùng'}</span>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-slate-100">
-              <div><span class="text-slate-400">Tồn:</span> <strong class="${it.stock === 0 ? 'text-rose-600' : 'text-slate-900'}">${it.stock} ${escapeHtml(it.unit)}</strong></div>
-              <div><span class="text-slate-400">Đã cấp:</span> <strong class="text-slate-700">${usedPeriod}</strong></div>
-              <div class="text-right"><span class="text-slate-400">TB/tháng:</span> <strong class="text-slate-700">${avgMonth.toFixed(1)}</strong></div>
-            </div>
+            <details class="text-xs text-slate-500 border-t border-slate-100 pt-2">
+              <summary class="cursor-pointer font-medium text-slate-600 select-none">Xem chi tiết số liệu</summary>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+                <div>Đã cấp kỳ: <strong class="text-slate-800">${usedPeriod}</strong></div>
+                <div>TB/tháng: <strong class="text-slate-800">${avgMonth.toFixed(1)}</strong></div>
+                <div class="col-span-2 flex items-center gap-1.5">${countDateBadge(it.note)}</div>
+              </div>
+            </details>
           </div>
         `).join('');
       }
@@ -2449,13 +2994,84 @@ function doPost(e) {
     }
 
     // Modals & CRUD
+    function syncLogModalUI() {
+      const cat = document.getElementById('inpCategory').value;
+      const dept = document.getElementById('inpDept').value;
+      const unit = document.getElementById('inpUnit').value;
+      document.querySelectorAll('#logCatGrid [data-lcat]').forEach(b => b.classList.toggle('active', b.dataset.lcat === cat));
+      document.querySelectorAll('#logDeptGrid [data-ldept]').forEach(b => b.classList.toggle('active', b.dataset.ldept === dept));
+      const uBadge = document.getElementById('logUnitBadge');
+      if (uBadge) uBadge.textContent = `ĐVT: ${unit}`;
+      renderLogItemChips(cat);
+      updateLogPreview();
+    }
+
+    function renderLogItemChips(cat) {
+      const grid = document.getElementById('logItemChipGrid');
+      if (!grid) return;
+      const items = inventory.filter(i => i.category === cat);
+      const curItem = (document.getElementById('inpItem').value || '').trim().toLowerCase();
+      if (!items.length) {
+        grid.innerHTML = '<span class="text-[11px] text-slate-400">Chưa có mã trong kho nhóm này — gõ tên bên dưới.</span>';
+        return;
+      }
+      grid.innerHTML = items.map(it => {
+        const isAct = curItem && curItem === it.name.toLowerCase();
+        const stockClr = it.stock === 0 ? 'text-rose-600' : (it.stock <= it.min ? 'text-amber-600' : 'text-slate-500');
+        return `<button type="button" data-litem-name="${escapeHtml(it.name)}" data-litem-unit="${escapeHtml(it.unit)}" class="rec-chip ${isAct ? 'active' : ''} px-2.5 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5"><span>${escapeHtml(it.name)}</span><span class="text-[10px] ${stockClr} font-bold tabular-nums">${it.stock}</span></button>`;
+      }).join('');
+      grid.querySelectorAll('[data-litem-name]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('inpItem').value = btn.dataset.litemName;
+          const unitSel = document.getElementById('inpUnit');
+          if ([...unitSel.options].some(o => o.value === btn.dataset.litemUnit)) {
+            unitSel.value = btn.dataset.litemUnit;
+          }
+          syncLogModalUI();
+        });
+      });
+    }
+
+    function updateLogPreview() {
+      const dept = document.getElementById('inpDept').value || '—';
+      const item = (document.getElementById('inpItem').value || '').trim() || 'vật tư';
+      const qty = parseInt(document.getElementById('inpQty').value, 10) || 0;
+      const unit = document.getElementById('inpUnit').value || '';
+      const pText = document.getElementById('logPreviewText');
+      const pStock = document.getElementById('logPreviewStock');
+      if (pText) {
+        pText.textContent = qty < 0
+          ? `${dept} trả lại ${Math.abs(qty)} ${unit} ${item}`
+          : `${dept} nhận ${qty} ${unit} ${item}`;
+      }
+      if (pStock) {
+        const match = inventory.find(i => i.name.toLowerCase() === item.toLowerCase());
+        if (match) {
+          const next = Math.max(0, Number(match.stock) - qty);
+          pStock.textContent = `Kho: ${match.stock} → ${next}`;
+          pStock.className = 'text-xs font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums ' +
+            (next === 0 ? 'bg-rose-500/25 text-rose-200' : (next <= match.min ? 'bg-amber-500/25 text-amber-200' : 'bg-white/15 text-teal-300'));
+        } else {
+          pStock.textContent = qty < 0 ? 'Hoàn kho' : 'Xuất kho';
+          pStock.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-white/15 text-slate-300 shrink-0';
+        }
+      }
+      document.querySelectorAll('[data-lqty]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.lqty, 10) === qty));
+    }
+
     function openAddLog() {
       document.getElementById('logForm').reset();
       document.getElementById('editLogId').value = '';
       document.getElementById('logModalTitle').textContent = 'Ghi nhận cấp phát mới';
       document.getElementById('inpDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('inpCategory').value = 'Giấy in';
+      document.getElementById('inpDept').value = 'GSKS';
+      document.getElementById('inpUnit').value = 'Thùng';
+      document.getElementById('inpQty').value = '1';
+      syncLogModalUI();
       document.getElementById('logModal').classList.remove('hidden');
       document.getElementById('logModal').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
     }
 
     function openEditLog(id) {
@@ -2471,8 +3087,10 @@ function doPost(e) {
       document.getElementById('inpQty').value = l.qty;
       document.getElementById('inpUnit').value = l.unit;
       document.getElementById('inpNote').value = l.note || '';
+      syncLogModalUI();
       document.getElementById('logModal').classList.remove('hidden');
       document.getElementById('logModal').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeLogModal() {
@@ -2700,35 +3318,34 @@ function doPost(e) {
             ? '<span class="badge badge-warn">Chờ duyệt</span>'
             : (r.status === 'Đã duyệt' ? '<span class="badge badge-ok">Đã duyệt</span>' : '<span class="badge badge-danger">Từ chối</span>');
           const mobActions = r.status === 'Chờ duyệt'
-            ? `<div class="grid grid-cols-2 gap-2 pt-1.5">
-                 <button type="button" onclick="approveRequest(${r.id})" class="py-2 rounded-lg bg-emerald-600 active:bg-emerald-700 text-white text-xs font-semibold">Duyệt &amp; Cấp</button>
-                 <button type="button" onclick="rejectRequest(${r.id})" class="py-2 rounded-lg bg-slate-100 active:bg-rose-100 text-slate-700 text-xs font-semibold">Từ chối</button>
+            ? `<div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+                 <button type="button" onclick="approveRequest(${r.id})" class="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-bold shadow-sm">Duyệt &amp; Cấp</button>
+                 <button type="button" onclick="rejectRequest(${r.id})" class="h-11 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 text-sm font-bold">Từ chối</button>
                </div>`
             : '';
+          const reqAccent = r.status === 'Chờ duyệt' ? 'border-l-4 border-l-amber-400' : (r.status === 'Đã duyệt' ? 'border-l-4 border-l-emerald-500' : 'border-l-4 border-l-rose-400');
           return `
-            <div class="p-3.5 space-y-2 bg-white">
-              <div class="flex items-start justify-between gap-2">
+            <div class="card p-4 space-y-2.5 ${reqAccent}">
+              <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <div class="text-sm font-bold text-[#0f2d59]">${escapeHtml(r.dept)}${r.subDept ? ` <span class="text-xs font-normal text-slate-500">• ${escapeHtml(r.subDept)}</span>` : ''}</div>
-                  <div class="text-[11px] text-slate-400">${escapeHtml(r.code)} • ${fmtDate(r.date)}${r.timestamp ? ` • ${escapeHtml(r.timestamp)}` : ''}</div>
+                  <div class="text-[15px] font-bold text-[#0f2d59] leading-snug">${escapeHtml(r.item)}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.dept)}${r.subDept ? ` • ${escapeHtml(r.subDept)}` : ''} • ${fmtDate(r.date)}</div>
                 </div>
                 <div class="shrink-0">${stBadge}</div>
               </div>
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  ${catBadge(r.category)}
-                  <span class="text-sm font-bold text-slate-900">${r.qty} ${escapeHtml(r.unit)}</span>
-                  <span class="text-xs text-slate-700">${escapeHtml(r.item)}</span>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-2xl font-extrabold text-slate-900 tabular-nums">${r.qty}</span>
+                  <span class="text-sm font-medium text-slate-500">${escapeHtml(r.unit)}</span>
                 </div>
                 ${stockChip}
               </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs text-slate-600">Người nhận: <strong class="text-slate-800">${escapeHtml(r.person)}</strong></span>
-                ${r.signature ? `<button type="button" onclick="openSigView('${escapeHtml(r.person)}', '${escapeHtml(r.code)}', '${r.id}', 'req')" class="rounded border border-slate-200 bg-white px-1 py-0.5"><img src="${r.signature}" alt="Ký" class="h-6 max-w-[68px] object-contain" /></button>` : ''}
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span class="truncate">Người nhận: <strong class="text-slate-800">${escapeHtml(r.person)}</strong></span>
+                ${r.signature ? `<button type="button" onclick="openSigView('${escapeHtml(r.person)}', '${escapeHtml(r.code)}', '${r.id}', 'req')" class="rounded-lg border border-slate-200 bg-white px-1.5 py-0.5 shrink-0"><img src="${r.signature}" alt="Ký" class="h-6 max-w-[68px] object-contain" /></button>` : ''}
               </div>
               ${mobActions}
-            </div>
-          `;
+            </div>`;
         }).join('');
       }
     }
@@ -3704,5 +4321,223 @@ function doPost(e) {
       });
     }
   </script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const syncActive = (tab) => {
+      document.querySelectorAll('#mobileBottomNav .mob-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    };
+    document.querySelectorAll('#mobileBottomNav .mob-tab-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const dt = document.querySelector(`#adminHeader .tab-btn[data-tab="${b.dataset.tab}"]`);
+        if (dt) dt.click();
+        syncActive(b.dataset.tab);
+      });
+    });
+    document.querySelectorAll('#adminHeader .tab-btn').forEach(b => {
+      b.addEventListener('click', () => syncActive(b.dataset.tab));
+    });
+    const navBadge = document.getElementById('navReqBadge');
+    const mobBadge = document.getElementById('mobNavReqBadge');
+    if (navBadge && mobBadge) {
+      const obs = new MutationObserver(() => {
+        mobBadge.textContent = navBadge.textContent;
+        mobBadge.classList.toggle('hidden', navBadge.classList.contains('hidden'));
+      });
+      obs.observe(navBadge, { childList: true, attributes: true, characterData: true, subtree: true });
+    }
+  });
+</script>
+
+  <!-- Mobile Floating + Button -->
+  <button type="button" id="mobileFab" class="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-full bg-teal-600 hover:bg-teal-700 active:scale-95 text-white shadow-lg flex items-center justify-center transition no-print" aria-label="Thao tác nhanh">
+    <i data-lucide="plus" class="w-7 h-7"></i>
+  </button>
+
+  <!-- Mobile Quick Add Bottom Sheet -->
+  <div id="mobileQuickAddSheet" class="md:hidden fixed inset-0 z-50 hidden items-end justify-center modal-backdrop no-print">
+    <div class="bg-white rounded-t-2xl shadow-2xl w-full p-4 space-y-2.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
+      <h3 class="text-sm font-bold text-slate-800 px-1">Tạo mới nhanh</h3>
+      <button type="button" id="mobActNewReceipt" class="w-full p-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center gap-3 text-left">
+        <span class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0"><i data-lucide="package-plus" class="w-5 h-5"></i></span>
+        <span>
+          <span class="block text-[15px] font-bold text-sky-950">Ghi nhận nhập kho</span>
+          <span class="block text-xs text-sky-700">Hỗ trợ quét ảnh / PDF phiếu nhập</span>
+        </span>
+      </button>
+      <button type="button" id="mobActNewLog" class="w-full p-3.5 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 flex items-center gap-3 text-left">
+        <span class="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0"><i data-lucide="send" class="w-5 h-5"></i></span>
+        <span>
+          <span class="block text-[15px] font-bold text-teal-950">Cấp phát vật tư</span>
+          <span class="block text-xs text-teal-700">Tự động trừ tồn kho tương ứng</span>
+        </span>
+      </button>
+      <button type="button" id="btnCloseMobQuickAdd" class="w-full py-2.5 text-sm font-semibold text-slate-500">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Mobile More Utilities Bottom Sheet -->
+  <div id="mobileMoreSheet" class="md:hidden fixed inset-0 z-50 hidden items-end justify-center modal-backdrop no-print">
+    <div class="bg-white rounded-t-2xl shadow-2xl w-full p-4 space-y-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
+      <h3 class="text-sm font-bold text-slate-800 px-1 mb-1">Tiện ích quản trị</h3>
+      <button type="button" id="mobActSyncGas" class="w-full p-3 rounded-xl hover:bg-slate-50 border border-slate-200 flex items-center gap-3 text-left">
+        <i data-lucide="refresh-cw" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+        <span class="text-sm font-semibold text-slate-800">Đồng bộ Google Sheets ngay</span>
+      </button>
+      <button type="button" id="mobActGasCfg" class="w-full p-3 rounded-xl hover:bg-slate-50 border border-slate-200 flex items-center gap-3 text-left">
+        <i data-lucide="settings" class="w-5 h-5 text-slate-600 shrink-0"></i>
+        <span class="text-sm font-semibold text-slate-800">Cài đặt Google Sheets</span>
+      </button>
+      <button type="button" id="mobActQr" class="w-full p-3 rounded-xl hover:bg-slate-50 border border-slate-200 flex items-center gap-3 text-left">
+        <i data-lucide="qr-code" class="w-5 h-5 text-amber-600 shrink-0"></i>
+        <span class="text-sm font-semibold text-slate-800">Mã QR đăng ký cấp phát</span>
+      </button>
+      <button type="button" id="mobActCsv" class="w-full p-3 rounded-xl hover:bg-slate-50 border border-slate-200 flex items-center gap-3 text-left">
+        <i data-lucide="download" class="w-5 h-5 text-sky-600 shrink-0"></i>
+        <span class="text-sm font-semibold text-slate-800">Xuất nhật ký ra CSV</span>
+      </button>
+      <button type="button" id="mobActReset" class="w-full p-3 rounded-xl hover:bg-rose-50 border border-rose-200 flex items-center gap-3 text-left">
+        <i data-lucide="rotate-ccw" class="w-5 h-5 text-rose-600 shrink-0"></i>
+        <span class="text-sm font-semibold text-rose-700">Khôi phục dữ liệu gốc 2026</span>
+      </button>
+      <button type="button" id="btnCloseMobMore" class="w-full py-2.5 text-sm font-semibold text-slate-500">Đóng</button>
+    </div>
+  </div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const tabLabels = {
+      overview: 'Tổng quan',
+      inventory: 'Tồn kho',
+      issuance: 'Cấp phát',
+      receipts: 'Nhập kho',
+      reports: 'Báo cáo'
+    };
+    const updateMobTitle = (tab) => {
+      const el = document.getElementById('mobileHeaderTitle');
+      if (!el) return;
+      el.textContent = window.innerWidth < 768 ? (tabLabels[tab] || 'VPP KV4') : 'VPP KV4';
+    };
+    document.querySelectorAll('#mobileBottomNav .mob-tab-btn, #adminHeader .tab-btn').forEach(b => {
+      b.addEventListener('click', () => updateMobTitle(b.dataset.tab));
+    });
+    updateMobTitle('overview');
+
+    const openSheet = (id) => {
+      const s = document.getElementById(id);
+      if (!s) return;
+      s.classList.remove('hidden');
+      s.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    };
+    const closeSheet = (id) => {
+      const s = document.getElementById(id);
+      if (!s) return;
+      s.classList.add('hidden');
+      s.classList.remove('flex');
+    };
+
+    const fab = document.getElementById('mobileFab');
+    if (fab) fab.addEventListener('click', () => openSheet('mobileQuickAddSheet'));
+    const btnMore = document.getElementById('btnMobileMore');
+    if (btnMore) btnMore.addEventListener('click', () => openSheet('mobileMoreSheet'));
+
+    document.getElementById('btnCloseMobQuickAdd')?.addEventListener('click', () => closeSheet('mobileQuickAddSheet'));
+    document.getElementById('btnCloseMobMore')?.addEventListener('click', () => closeSheet('mobileMoreSheet'));
+    ['mobileQuickAddSheet', 'mobileMoreSheet'].forEach(sid => {
+      const el = document.getElementById(sid);
+      if (el) el.addEventListener('click', e => { if (e.target === el) closeSheet(sid); });
+    });
+
+    const wireClick = (srcId, targetId, sheetId) => {
+      document.getElementById(srcId)?.addEventListener('click', () => {
+        closeSheet(sheetId);
+        document.getElementById(targetId)?.click();
+      });
+    };
+    wireClick('mobActNewReceipt', 'btnOpenReceipt', 'mobileQuickAddSheet');
+    wireClick('mobActNewLog', 'btnOpenAdd', 'mobileQuickAddSheet');
+    wireClick('mobActSyncGas', 'btnSyncGas', 'mobileMoreSheet');
+    wireClick('mobActGasCfg', 'btnOpenGasModal', 'mobileMoreSheet');
+    wireClick('mobActQr', 'btnOpenQrModal', 'mobileMoreSheet');
+    wireClick('mobActCsv', 'btnExportCsv', 'mobileMoreSheet');
+    wireClick('mobActReset', 'btnResetDemo', 'mobileMoreSheet');
+
+    const btnCharts = document.getElementById('btnToggleMobCharts');
+    const chartsRow = document.getElementById('overviewChartsRow');
+    const inkCard = document.getElementById('overviewInkChartCard');
+    const iconCharts = document.getElementById('iconMobCharts');
+    if (btnCharts && chartsRow) {
+      btnCharts.addEventListener('click', () => {
+        const isHidden = chartsRow.classList.contains('hidden');
+        chartsRow.classList.toggle('hidden', !isHidden);
+        if (inkCard) inkCard.classList.toggle('hidden', !isHidden);
+        if (iconCharts) iconCharts.classList.toggle('rotate-180', isHidden);
+        const span = btnCharts.querySelector('span');
+        if (span) {
+          span.innerHTML = `<i data-lucide="bar-chart-3" class="w-4 h-4 text-[#0f2d59]"></i>${isHidden ? 'Ẩn biểu đồ chi tiết' : 'Xem biểu đồ chi tiết'}`;
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('#logCatGrid [data-lcat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.lcat;
+        document.getElementById('inpCategory').value = cat;
+        const itemInp = document.getElementById('inpItem');
+        const curName = (itemInp.value || '').trim().toLowerCase();
+        if (curName && !inventory.some(i => i.category === cat && i.name.toLowerCase() === curName)) {
+          itemInp.value = '';
+        }
+        const unitSel = document.getElementById('inpUnit');
+        if (cat === 'Giấy in') unitSel.value = 'Thùng';
+        else if (cat === 'Mực in') unitSel.value = 'Hộp';
+        syncLogModalUI();
+      });
+    });
+    document.querySelectorAll('#logDeptGrid [data-ldept]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('inpDept').value = btn.dataset.ldept;
+        syncLogModalUI();
+      });
+    });
+    document.querySelectorAll('[data-lqty]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('inpQty').value = btn.dataset.lqty;
+        updateLogPreview();
+      });
+    });
+    document.getElementById('btnLogQtyMinus')?.addEventListener('click', () => {
+      const inp = document.getElementById('inpQty');
+      const cur = parseInt(inp.value, 10) || 0;
+      inp.value = String(cur - 1);
+      updateLogPreview();
+    });
+    document.getElementById('btnLogQtyPlus')?.addEventListener('click', () => {
+      const inp = document.getElementById('inpQty');
+      const cur = parseInt(inp.value, 10) || 0;
+      inp.value = String(cur + 1);
+      updateLogPreview();
+    });
+    ['inpItem', 'inpQty', 'inpUnit'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', updateLogPreview);
+      document.getElementById(id)?.addEventListener('change', () => {
+        if (id === 'inpUnit') {
+          const uBadge = document.getElementById('logUnitBadge');
+          if (uBadge) uBadge.textContent = `ĐVT: ${document.getElementById('inpUnit').value}`;
+        }
+        updateLogPreview();
+      });
+    });
+    const logModal = document.getElementById('logModal');
+    logModal?.addEventListener('click', e => {
+      if (e.target === logModal) closeLogModal();
+    });
+  });
+</script>
 </body>
 </html>
