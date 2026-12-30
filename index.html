@@ -2,134 +2,383 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Đăng Ký Cấp Phát Giấy In &amp; Mực In — HQCK Cảng Sài Gòn KV4</title>
   <meta name="theme-color" content="#0f2d59" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Đăng ký VPP" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f2d59'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='Arial,sans-serif' font-size='48' font-weight='700' fill='%235eead4'%3EVPP%3C/text%3E%3Ctext x='90' y='126' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='600' fill='%23ffffff'%3EKV4%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --navy: #0f2d59;
+      --navy-mid: #173f7a;
       --teal: #0d9488;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #e2e8f0;
+      --bg: #eef2f6;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(13, 148, 136, 0.08), transparent 36%),
+        radial-gradient(circle at 95% 8%, rgba(15, 45, 89, 0.08), transparent 40%),
+        var(--bg);
       color: #0f172a;
       margin: 0;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .hero-bg {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(45, 212, 191, 0.22), transparent 42%),
+        linear-gradient(135deg, #0b2244 0%, #0f2d59 55%, #174480 100%);
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid rgba(203, 213, 225, 0.72);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .section-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 14px;
+    }
+    .cat-btn {
+      transition: all 0.16s ease;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+    }
+    .cat-btn:hover { border-color: #cbd5e1; }
+    .cat-btn.active {
+      border-color: #0f2d59;
+      background: #f0f7ff;
+      color: #0f2d59;
+      box-shadow: 0 0 0 3px rgba(15, 45, 89, 0.08);
+    }
+    .cat-btn.active .cat-icon {
+      background: #0f2d59;
+      color: #5eead4;
+    }
+    .chip-btn {
+      transition: all 0.14s ease;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+    }
+    .chip-btn:hover { border-color: #94a3b8; background: #f8fafc; }
+    .chip-btn.active {
+      border-color: #0d9488;
+      background: #0d9488;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.28);
+    }
+    .ink-chip {
+      transition: all 0.14s ease;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #1e293b;
+    }
+    .ink-chip:hover { border-color: #94a3b8; }
+    .ink-chip.active {
+      border-color: #6d28d9;
+      background: #f5f3ff;
+      color: #5b21b6;
+      font-weight: 700;
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+    }
+    .qty-btn {
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    .qty-btn:active { transform: scale(0.94); }
+    .field-input {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.28s ease-out; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .sig-baseline {
+      border-bottom: 1.5px dashed #cbd5e1;
+    }
+    .receipt-divider {
+      border-top: 1.5px dashed #cbd5e1;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-100">
-  <header class="bg-[#0f2d59] text-white py-4 px-4 shadow-sm">
-    <div class="max-w-lg mx-auto flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-        <i data-lucide="file-plus-2" class="w-5 h-5 text-teal-300"></i>
+<body class="min-h-screen flex flex-col">
+  <!-- Compact Hero Header -->
+  <header class="hero-bg text-white pt-5 pb-14 px-4">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/12 border border-white/15 backdrop-blur-sm flex items-center justify-center shrink-0">
+          <i data-lucide="package-plus" class="w-5 h-5 text-teal-300"></i>
+        </div>
+        <div>
+          <p class="text-[11px] font-medium text-teal-200 tracking-wide uppercase">HQCK Cảng Sài Gòn KV4</p>
+          <h1 class="text-lg font-bold leading-snug tracking-tight">Đăng Ký Giấy In &amp; Mực In</h1>
+        </div>
       </div>
-      <div>
-        <h1 class="text-base font-bold leading-tight">Đăng Ký Cấp Phát Giấy In &amp; Mực In</h1>
-        <p class="text-xs text-slate-300">Hải quan cửa khẩu cảng Sài Gòn khu vực 4</p>
-      </div>
+      <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-100">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Trực tuyến
+      </span>
     </div>
   </header>
 
-  <main class="max-w-lg w-full mx-auto px-4 py-6 flex-1">
-    <div class="card p-5 sm:p-6">
+  <!-- Main Card Container overlapping header -->
+  <main class="max-w-lg w-full mx-auto px-3 sm:px-4 -mt-9 pb-8 flex-1">
+    <div class="glass-card p-4 sm:p-6">
+
+      <!-- Saved profile quick notice -->
+      <div id="profileBanner" class="hidden mb-4 px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-200/80 flex items-center justify-between gap-2 text-xs text-teal-900">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="user-check" class="w-4 h-4 text-teal-600 shrink-0"></i>
+          <span id="profileBannerText" class="truncate">Đã tự điền từ lần trước</span>
+        </div>
+        <button type="button" id="btnResetProfile" class="text-[11px] font-semibold text-teal-700 hover:underline shrink-0">Xóa lưu</button>
+      </div>
+
+      <!-- FORM -->
       <form id="portalForm" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+        <!-- Step 1: Vật tư -->
+        <section class="section-card space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">1</span>
+              Chọn vật tư &amp; số lượng
+            </h2>
+            <span id="selectedUnitTag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">ĐVT: Thùng</span>
+          </div>
+
+          <!-- Category cards -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-cat="Giấy in" class="cat-btn active rounded-xl p-3 flex items-center gap-2.5 text-left">
+              <span class="cat-icon w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <div class="text-sm font-bold leading-tight">Giấy in</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Giấy A4 • Thùng</div>
+              </div>
+            </button>
+            <button type="button" data-cat="Mực in" class="cat-btn rounded-xl p-3 flex items-center gap-2.5 text-left">
+              <span class="cat-icon w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
+                <i data-lucide="droplet" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <div class="text-sm font-bold leading-tight">Mực in</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">10 mã mực • Hộp</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Hidden canonical inputs for form data -->
+          <input type="hidden" id="reqCategory" value="Giấy in" />
+          <input type="hidden" id="reqItem" value="Giấy A4" />
+          <input type="hidden" id="reqUnit" value="Thùng" />
+
+          <!-- Paper fixed pill -->
+          <div id="paperInfoBox" class="px-3.5 py-2.5 rounded-xl bg-white border border-sky-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600"></i>
+              <span class="text-sm font-semibold text-slate-800">Giấy A4</span>
+            </div>
+            <span class="text-[11px] text-slate-500">1 thùng = 5 ram</span>
+          </div>
+
+          <!-- Ink code chip grid -->
+          <div id="inkPickerBox" class="hidden space-y-2">
+            <label class="block text-xs font-medium text-slate-600">Chọn mã mực in *</label>
+            <div id="inkChipGrid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Quantity Stepper -->
+          <div class="pt-1">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-slate-600">Số lượng xin cấp (1–10) *</label>
+              <div class="flex items-center gap-1">
+                <button type="button" data-qpreset="1" class="q-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100">1</button>
+                <button type="button" data-qpreset="2" class="q-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100">2</button>
+                <button type="button" data-qpreset="5" class="q-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100">5</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-1.5">
+              <button type="button" id="btnQtyMinus" aria-label="Giảm số lượng" class="qty-btn w-11 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-lg">
+                <i data-lucide="minus" class="w-4 h-4"></i>
+              </button>
+              <div class="flex-1 flex items-center justify-center gap-1.5">
+                <input id="reqQty" type="number" min="1" max="10" step="1" value="1" required inputmode="numeric" class="w-14 text-center text-lg font-extrabold text-[#0f2d59] bg-transparent focus:outline-none" />
+                <span id="qtyUnitText" class="text-sm font-medium text-slate-500">Thùng</span>
+              </div>
+              <button type="button" id="btnQtyPlus" aria-label="Tăng số lượng" class="qty-btn w-11 h-10 rounded-lg bg-[#0f2d59] hover:bg-[#173f7a] text-white flex items-center justify-center font-bold text-lg">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Người nhận & Bộ phận -->
+        <section class="section-card space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">2</span>
+            Thông tin người nhận
+          </h2>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Bộ phận *</label>
-            <select id="reqDept" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="GSKS">GSKS</option>
-              <option value="TTXNK">TTXNK</option>
-              <option value="QLT">QLT</option>
-              <option value="Máy soi">Máy soi</option>
-              <option value="Tổng hợp">Tổng hợp</option>
-              <option value="Văn thư">Văn thư</option>
-            </select>
+            <label class="block text-xs font-medium text-slate-600 mb-1.5">Bộ phận *</label>
+            <input type="hidden" id="reqDept" value="GSKS" />
+            <div id="deptChipGrid" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-dept="GSKS" class="chip-btn active py-2 rounded-lg text-xs font-medium">GSKS</button>
+              <button type="button" data-dept="TTXNK" class="chip-btn py-2 rounded-lg text-xs font-medium">TTXNK</button>
+              <button type="button" data-dept="QLT" class="chip-btn py-2 rounded-lg text-xs font-medium">QLT</button>
+              <button type="button" data-dept="Máy soi" class="chip-btn py-2 rounded-lg text-xs font-medium">Máy soi</button>
+              <button type="button" data-dept="Tổng hợp" class="chip-btn py-2 rounded-lg text-xs font-medium">Tổng hợp</button>
+              <button type="button" data-dept="Văn thư" class="chip-btn py-2 rounded-lg text-xs font-medium">Văn thư</button>
+            </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="reqPerson" class="block text-xs font-medium text-slate-600 mb-1">Họ tên người nhận *</label>
+              <input id="reqPerson" type="text" required autocomplete="name" placeholder="VD: Nguyễn Văn A" class="field-input" />
+            </div>
+            <div>
+              <label for="reqSubDept" class="block text-xs font-medium text-slate-600 mb-1">Điểm kho / Tổ</label>
+              <input id="reqSubDept" type="text" placeholder="PL3, CFS, Sotrans..." class="field-input" />
+            </div>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Điểm kho / Tổ</label>
-            <input id="reqSubDept" type="text" placeholder="VD: PL3, CFS, Transimex, Sotrans..." class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <label for="reqNote" class="block text-xs font-medium text-slate-600 mb-1">Mục đích / Ghi chú</label>
+            <input id="reqNote" type="text" placeholder="VD: In thông báo nợ, máy in phòng A..." class="field-input" />
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Loại vật tư *</label>
-            <select id="reqCategory" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="Giấy in">Giấy in</option>
-              <option value="Mực in">Mực in</option>
-            </select>
+        </section>
+
+        <!-- Step 3: Chữ ký -->
+        <section class="section-card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">3</span>
+              Chữ ký xác nhận
+            </h2>
+            <div class="flex items-center gap-2">
+              <span id="sigStatusBadge" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Đã ký ✓</span>
+              <button type="button" id="btnClearSig" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 inline-flex items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Ký lại
+              </button>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Mã / Tên vật tư *</label>
-            <select id="reqItem" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Số lượng xin cấp (1–10) *</label>
-            <input id="reqQty" type="number" min="1" max="10" step="1" value="1" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Đơn vị tính</label>
-            <input id="reqUnit" type="text" readonly value="Thùng" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg bg-slate-50 text-slate-600" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Họ tên người nhận *</label>
-          <input id="reqPerson" type="text" required placeholder="Ghi rõ họ tên để đối chiếu ký nhận..." class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Mục đích / Ghi chú</label>
-          <input id="reqNote" type="text" placeholder="VD: In thông báo nợ, máy in phòng A..." class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-slate-700">Chữ ký người nhận (ký trực tiếp trên màn hình)</label>
-            <button type="button" id="btnClearSig" class="text-[11px] font-medium text-rose-600 hover:underline">Ký lại</button>
-          </div>
-          <div class="rounded-lg border-2 border-dashed border-slate-300 bg-white overflow-hidden relative">
+          <div class="rounded-xl border-2 border-dashed border-slate-300 bg-white overflow-hidden relative">
             <canvas id="sigCanvas" class="w-full h-32 block cursor-crosshair" style="touch-action: none;"></canvas>
-            <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">Dùng ngón tay hoặc chuột ký tại đây</span>
+            <div class="sig-baseline pointer-events-none absolute left-5 right-5 bottom-6"></div>
+            <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-xs text-slate-400">
+              <i data-lucide="pen-tool" class="w-4 h-4 text-slate-300"></i>
+              Dùng ngón tay ký trực tiếp tại đây
+            </span>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">Tự ghi nhớ Bộ phận &amp; Họ tên cho lần quét QR tiếp theo.</p>
+          <p class="text-[11px] text-slate-500">Không bắt buộc nếu ký sổ giấy. Hệ thống tự ghi nhớ Tên &amp; Bộ phận cho lần sau.</p>
+        </section>
+
+        <!-- Error inline banner -->
+        <div id="formError" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
+
+        <!-- Live summary bar -->
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-teal-300 shrink-0"></i>
+            <span id="liveSummary" class="truncate font-medium">GSKS • 1 Thùng Giấy A4</span>
+          </div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-300 shrink-0">Xem lại</span>
         </div>
-        <button id="btnSubmitPortal" type="submit" class="w-full py-3 rounded-xl bg-[#0f2d59] hover:bg-[#163d75] text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2 disabled:opacity-60">
-          <i data-lucide="send" class="w-4 h-4"></i> Gửi yêu cầu cấp phát
+
+        <!-- Submit button -->
+        <button id="btnSubmitPortal" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0f2d59] to-[#174480] hover:from-[#13386d] hover:to-[#1d5196] text-white font-bold text-sm shadow-lg shadow-slate-900/15 transition flex items-center justify-center gap-2 disabled:opacity-65 active:scale-[0.99]">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Gửi yêu cầu cấp phát</span>
         </button>
       </form>
 
-      <div id="portalSuccess" class="hidden text-center py-6 space-y-3">
-        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
-          <i data-lucide="check" class="w-6 h-6"></i>
+      <!-- SUCCESS RECEIPT -->
+      <div id="portalSuccess" class="hidden animate-pop py-2 space-y-4">
+        <div class="text-center space-y-2 pt-2">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center shadow-inner">
+            <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900">Đã gửi phiếu thành công!</h2>
+          <p id="portalSyncNote" class="text-xs text-slate-500 max-w-xs mx-auto"></p>
         </div>
-        <h2 class="text-base font-bold text-slate-800">Đã gửi yêu cầu thành công!</h2>
-        <p id="portalSuccessCode" class="text-sm text-slate-600"></p>
-        <p id="portalSyncNote" class="text-xs text-slate-500"></p>
-        <button id="btnNewPortalReq" type="button" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Gửi thêm yêu cầu khác</button>
+
+        <!-- Ticket receipt card -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden">
+          <div class="px-4 py-3 bg-[#0f2d59] text-white flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-300">Mã phiếu yêu cầu</p>
+              <p id="rcptCode" class="text-sm font-extrabold tracking-wide font-mono">YC-0000-0000-00</p>
+            </div>
+            <button type="button" id="btnCopyCode" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold inline-flex items-center gap-1 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span id="copyCodeLabel">Copy</span>
+            </button>
+          </div>
+          <div class="p-4 space-y-2.5 text-sm">
+            <div class="flex justify-between gap-3">
+              <span class="text-slate-500">Vật tư</span>
+              <span id="rcptItem" class="font-bold text-slate-900 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-3">
+              <span class="text-slate-500">Số lượng</span>
+              <span id="rcptQty" class="font-bold text-teal-700 text-right">—</span>
+            </div>
+            <div class="receipt-divider pt-2.5 flex justify-between gap-3">
+              <span class="text-slate-500">Bộ phận</span>
+              <span id="rcptDept" class="font-semibold text-slate-800 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-3">
+              <span class="text-slate-500">Người nhận</span>
+              <span id="rcptPerson" class="font-semibold text-slate-800 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-3">
+              <span class="text-slate-500">Thời gian gửi</span>
+              <span id="rcptTime" class="text-slate-600 text-right">—</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnNewPortalReq" type="button" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow transition inline-flex items-center justify-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Gửi thêm yêu cầu khác
+        </button>
       </div>
     </div>
   </main>
 
-  <footer class="max-w-lg w-full mx-auto px-4 pb-6 text-center text-[11px] text-slate-400">
+  <footer class="max-w-lg w-full mx-auto px-4 pb-6 text-center text-[11px] text-slate-500">
     Hải quan cửa khẩu cảng Sài Gòn khu vực 4 • Cổng đăng ký cấp phát trực tuyến
   </footer>
 
@@ -137,43 +386,96 @@
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPVXv6BnUYdAz4xdWNmsWD7fY9iA7-DJwPGioAekwwDa_yg0N7xKVMzzXZEtVDZDyw2Q/exec';
     const STORAGE_KEY_PORTAL_PROFILE = 'kv4_vpp_portal_profile_v1';
 
-    const ITEM_CATALOG = {
-      'Giấy in': [
-        { name: 'Giấy A4', unit: 'Thùng' }
-      ],
-      'Mực in': [
-        { name: 'CF276A', unit: 'Hộp' },
-        { name: '76A', unit: 'Hộp' },
-        { name: 'TN3608 (Brother)', unit: 'Hộp' },
-        { name: 'CF280A', unit: 'Hộp' },
-        { name: '80A', unit: 'Hộp' },
-        { name: '26A', unit: 'Hộp' },
-        { name: '05A', unit: 'Hộp' },
-        { name: '49A', unit: 'Hộp' },
-        { name: '53A', unit: 'Hộp' },
-        { name: 'Sharp Mx-500AT', unit: 'Hộp' }
-      ]
-    };
+    const INK_ITEMS = [
+      { name: 'CF276A', unit: 'Hộp' },
+      { name: 'CF280A', unit: 'Hộp' },
+      { name: '76A', unit: 'Hộp' },
+      { name: '80A', unit: 'Hộp' },
+      { name: '26A', unit: 'Hộp' },
+      { name: '05A', unit: 'Hộp' },
+      { name: '49A', unit: 'Hộp' },
+      { name: '53A', unit: 'Hộp' },
+      { name: 'TN3608 (Brother)', unit: 'Hộp' },
+      { name: 'Sharp Mx-500AT', unit: 'Hộp' }
+    ];
 
     function escapeHtml(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function populatePortalItems() {
-      const cat = document.getElementById('reqCategory').value;
-      const sel = document.getElementById('reqItem');
-      const unitInp = document.getElementById('reqUnit');
-      const items = ITEM_CATALOG[cat] || [];
-      sel.innerHTML = items.map(it => `<option value="${escapeHtml(it.name)}" data-unit="${escapeHtml(it.unit)}">${escapeHtml(it.name)}</option>`).join('');
-      if (items.length) unitInp.value = items[0].unit;
+    function updateSummary() {
+      const dept = document.getElementById('reqDept').value;
+      const item = document.getElementById('reqItem').value;
+      const qty = Math.max(1, Math.min(10, parseInt(document.getElementById('reqQty').value || '1', 10) || 1));
+      const unit = document.getElementById('reqUnit').value;
+      document.getElementById('liveSummary').textContent = `${dept} • ${qty} ${unit} ${item}`;
+      document.getElementById('qtyUnitText').textContent = unit;
+      document.getElementById('selectedUnitTag').textContent = `ĐVT: ${unit}`;
+    }
+
+    function renderInkChips(selectedName) {
+      const grid = document.getElementById('inkChipGrid');
+      const active = selectedName || INK_ITEMS[0].name;
+      grid.innerHTML = INK_ITEMS.map(it => {
+        const isAct = it.name === active;
+        return `<button type="button" data-ink="${escapeHtml(it.name)}" class="ink-chip ${isAct ? 'active' : ''} px-3 py-2.5 rounded-xl text-xs font-semibold text-left truncate">${escapeHtml(it.name)}</button>`;
+      }).join('');
+      grid.querySelectorAll('.ink-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('reqItem').value = btn.dataset.ink;
+          document.getElementById('reqUnit').value = 'Hộp';
+          grid.querySelectorAll('.ink-chip').forEach(b => b.classList.toggle('active', b === btn));
+          updateSummary();
+        });
+      });
+    }
+
+    function setCategory(cat) {
+      document.getElementById('reqCategory').value = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      const isPaper = cat === 'Giấy in';
+      document.getElementById('paperInfoBox').classList.toggle('hidden', !isPaper);
+      document.getElementById('inkPickerBox').classList.toggle('hidden', isPaper);
+      if (isPaper) {
+        document.getElementById('reqItem').value = 'Giấy A4';
+        document.getElementById('reqUnit').value = 'Thùng';
+      } else {
+        const currentInk = INK_ITEMS.some(i => i.name === document.getElementById('reqItem').value)
+          ? document.getElementById('reqItem').value
+          : INK_ITEMS[0].name;
+        document.getElementById('reqItem').value = currentInk;
+        document.getElementById('reqUnit').value = 'Hộp';
+        renderInkChips(currentInk);
+      }
+      updateSummary();
+    }
+
+    function setDept(dept) {
+      document.getElementById('reqDept').value = dept;
+      document.querySelectorAll('#deptChipGrid .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.dept === dept));
+      updateSummary();
+    }
+
+    function clampQty(val) {
+      const n = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
+      document.getElementById('reqQty').value = n;
+      updateSummary();
     }
 
     function loadPortalProfile() {
       try {
         const p = JSON.parse(localStorage.getItem(STORAGE_KEY_PORTAL_PROFILE) || '{}');
-        if (p.dept) document.getElementById('reqDept').value = p.dept;
+        if (p.dept) setDept(p.dept);
         if (p.subDept) document.getElementById('reqSubDept').value = p.subDept;
         if (p.person) document.getElementById('reqPerson').value = p.person;
+        const banner = document.getElementById('profileBanner');
+        if (p.person || p.subDept) {
+          banner.classList.remove('hidden');
+          const parts = [p.person, p.dept, p.subDept].filter(Boolean).join(' • ');
+          document.getElementById('profileBannerText').textContent = `Đã tự điền: ${parts}`;
+        } else {
+          banner.classList.add('hidden');
+        }
       } catch (e) {}
     }
 
@@ -187,20 +489,22 @@
       } catch (e) {}
     }
 
-    // Touch Signature Pad
+    // Crisp High-DPI Touch Signature Pad
     let sigHasInk = false;
     let sigDrawing = false;
     function initSignaturePad() {
       const canvas = document.getElementById('sigCanvas');
       if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(260, Math.round(rect.width || 320));
-      const h = Math.max(120, Math.round(rect.height || 128));
-      canvas.width = w;
-      canvas.height = h;
+      const cssW = Math.max(260, Math.round(rect.width || 320));
+      const cssH = Math.max(120, Math.round(rect.height || 128));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
       const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, 0, cssW, cssH);
       ctx.strokeStyle = '#0f2d59';
       ctx.lineWidth = 2.4;
       ctx.lineCap = 'round';
@@ -208,18 +512,20 @@
       sigHasInk = false;
       const ph = document.getElementById('sigPlaceholder');
       if (ph) ph.classList.remove('hidden');
+      document.getElementById('sigStatusBadge').classList.add('hidden');
 
       if (canvas.dataset.bound) return;
       canvas.dataset.bound = '1';
       const getPos = e => {
         const r = canvas.getBoundingClientRect();
-        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
       };
       canvas.addEventListener('pointerdown', e => {
         sigDrawing = true;
         sigHasInk = true;
         const ph2 = document.getElementById('sigPlaceholder');
         if (ph2) ph2.classList.add('hidden');
+        document.getElementById('sigStatusBadge').classList.remove('hidden');
         canvas.setPointerCapture(e.pointerId);
         const pos = getPos(e);
         const c = canvas.getContext('2d');
@@ -254,69 +560,134 @@
       return out.toDataURL('image/png', 0.7);
     }
 
-    document.getElementById('reqCategory').addEventListener('change', populatePortalItems);
-    document.getElementById('reqItem').addEventListener('change', e => {
-      const opt = e.target.selectedOptions[0];
-      if (opt && opt.dataset.unit) document.getElementById('reqUnit').value = opt.dataset.unit;
+    // Bind events
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => setCategory(btn.dataset.cat));
+    });
+    document.querySelectorAll('#deptChipGrid .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => setDept(btn.dataset.dept));
+    });
+    document.getElementById('btnQtyMinus').addEventListener('click', () => clampQty(Number(document.getElementById('reqQty').value) - 1));
+    document.getElementById('btnQtyPlus').addEventListener('click', () => clampQty(Number(document.getElementById('reqQty').value) + 1));
+    document.getElementById('reqQty').addEventListener('input', e => updateSummary());
+    document.getElementById('reqQty').addEventListener('blur', e => clampQty(e.target.value));
+    document.querySelectorAll('.q-preset').forEach(btn => {
+      btn.addEventListener('click', () => clampQty(btn.dataset.qpreset));
     });
     document.getElementById('btnClearSig').addEventListener('click', initSignaturePad);
+    document.getElementById('btnResetProfile').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY_PORTAL_PROFILE); } catch (e) {}
+      document.getElementById('reqSubDept').value = '';
+      document.getElementById('reqPerson').value = '';
+      document.getElementById('profileBanner').classList.add('hidden');
+      setDept('GSKS');
+    });
+
+    let lastCode = '';
+    document.getElementById('btnCopyCode').addEventListener('click', async () => {
+      if (!lastCode) return;
+      try {
+        await navigator.clipboard.writeText(lastCode);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = lastCode;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const lbl = document.getElementById('copyCodeLabel');
+      lbl.textContent = 'Đã copy';
+      setTimeout(() => { lbl.textContent = 'Copy'; }, 1800);
+    });
+
     document.getElementById('btnNewPortalReq').addEventListener('click', () => {
-      document.getElementById('portalForm').reset();
-      populatePortalItems();
+      document.getElementById('reqNote').value = '';
+      clampQty(1);
+      document.getElementById('formError').classList.add('hidden');
       document.getElementById('portalForm').classList.remove('hidden');
       document.getElementById('portalSuccess').classList.add('hidden');
       loadPortalProfile();
       setTimeout(initSignaturePad, 60);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('portalForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const errBox = document.getElementById('formError');
+      errBox.classList.add('hidden');
+      const person = document.getElementById('reqPerson').value.trim();
+      if (!person) {
+        errBox.textContent = 'Vui lòng nhập họ tên người nhận để đối chiếu khi cấp phát.';
+        errBox.classList.remove('hidden');
+        document.getElementById('reqPerson').focus();
+        return;
+      }
+
       const btn = document.getElementById('btnSubmitPortal');
+      const origHtml = btn.innerHTML;
       btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Đang gửi yêu cầu...</span>';
+
       savePortalProfile();
+      const qty = Math.max(1, Math.min(10, parseInt(document.getElementById('reqQty').value || '1', 10) || 1));
       const now = new Date();
       const _dd = String(now.getDate()).padStart(2, '0');
       const _mm = String(now.getMonth() + 1).padStart(2, '0');
       const _hh = String(now.getHours()).padStart(2, '0');
       const _mi = String(now.getMinutes()).padStart(2, '0');
       const _rnd = String(Math.floor(10 + Math.random() * 90));
+      const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+
       const rec = {
         id: Date.now(),
         code: `YC-${_dd}${_mm}-${_hh}${_mi}-${_rnd}`,
         date: now.toISOString().slice(0, 10),
-        timestamp: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }),
+        timestamp: timeStr,
         dept: document.getElementById('reqDept').value,
         subDept: document.getElementById('reqSubDept').value.trim(),
         category: document.getElementById('reqCategory').value,
         item: document.getElementById('reqItem').value,
-        qty: Number(document.getElementById('reqQty').value),
+        qty: qty,
         unit: document.getElementById('reqUnit').value,
-        person: document.getElementById('reqPerson').value.trim(),
+        person: person,
         note: document.getElementById('reqNote').value.trim(),
         status: 'Chờ duyệt',
         signature: getSignatureDataUrl()
       };
-      let syncMsg = 'Không gửi được lên hệ thống (vui lòng kiểm tra mạng và thử lại).';
+
+      let syncMsg = 'Đã chuyển trực tiếp đến bộ phận quản trị cấp phát.';
       try {
         await fetch(DEFAULT_GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'create', record: rec })
         });
-        syncMsg = 'Đã gửi trực tiếp đến bộ phận quản trị cấp phát.';
       } catch (err) {
-        syncMsg = 'Chưa gửi được do lỗi kết nối mạng. Vui lòng thử gửi lại.';
+        syncMsg = 'Chưa kết nối được hệ thống (lỗi mạng). Vui lòng báo trực tiếp hoặc thử gửi lại.';
       }
+
+      lastCode = rec.code;
+      document.getElementById('rcptCode').textContent = rec.code;
+      document.getElementById('rcptItem').textContent = rec.item;
+      document.getElementById('rcptQty').textContent = `${rec.qty} ${rec.unit}`;
+      document.getElementById('rcptDept').textContent = rec.subDept ? `${rec.dept} (${rec.subDept})` : rec.dept;
+      document.getElementById('rcptPerson').textContent = rec.person;
+      document.getElementById('rcptTime').textContent = `${timeStr} • ${_dd}/${_mm}/${now.getFullYear()}`;
+      document.getElementById('portalSyncNote').textContent = syncMsg;
+
       document.getElementById('portalForm').classList.add('hidden');
       document.getElementById('portalSuccess').classList.remove('hidden');
-      document.getElementById('portalSuccessCode').textContent = `Mã phiếu: ${rec.code} • ${rec.dept} xin ${rec.qty} ${rec.unit} ${rec.item}`;
-      document.getElementById('portalSyncNote').textContent = syncMsg;
+      btn.innerHTML = origHtml;
+      setTimeout(() => { btn.disabled = false; }, 3500);
       if (window.lucide) lucide.createIcons();
-      setTimeout(() => { btn.disabled = false; }, 4000);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    populatePortalItems();
+    // Init
+    setCategory('Giấy in');
     loadPortalProfile();
+    updateSummary();
     setTimeout(initSignaturePad, 60);
     if (window.lucide) lucide.createIcons();
   </script>
