@@ -113,6 +113,12 @@
     html.portal-mode #adminFooter { display: none !important; }
     html.portal-mode #requestPortal { display: flex !important; }
     html.portal-mode-strict #btnExitPortal { display: none !important; }
+    .rec-cat-btn { transition: all 0.14s ease; border: 1.5px solid #e2e8f0; background: #fff; color: #334155; }
+    .rec-cat-btn.active { border-color: #0f2d59; background: #f0f7ff; color: #0f2d59; font-weight: 700; box-shadow: 0 0 0 2px rgba(15,45,89,0.08); }
+    .rec-chip { transition: all 0.12s ease; border: 1.5px solid #e2e8f0; background: #fff; color: #1e293b; }
+    .rec-chip.active { border-color: #0d9488; background: #f0fdfa; color: #0f766e; font-weight: 700; box-shadow: 0 0 0 2px rgba(13,148,136,0.12); }
+    .rec-sup-btn { transition: all 0.12s ease; border: 1.5px solid #e2e8f0; background: #fff; color: #334155; }
+    .rec-sup-btn.active { border-color: #0284c7; background: #f0f9ff; color: #0369a1; font-weight: 600; }
   </style>
   <script>
     const _m = new URLSearchParams(window.location.search).get('mode');
@@ -1016,78 +1022,179 @@
     </div>
   </div>
 
-  <!-- Modal Nhập kho từ Văn phòng -->
-  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
-      <div class="px-5 py-4 bg-sky-700 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="package-plus" class="w-5 h-5"></i>
-          <h3 class="text-base font-bold">Nhập kho từ Văn phòng</h3>
+  <!-- Modal Nhập kho từ Văn phòng (Mobile-first + OCR/PDF Import) -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-[#0b2244] via-[#0f2d59] to-[#174480] text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="package-plus" class="w-4 h-4 text-teal-300"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold leading-tight">Nhập kho vật tư</h3>
+            <p class="text-[11px] text-teal-200">Tự động cộng vào tồn kho sau khi lưu</p>
+          </div>
         </div>
-        <button id="btnCloseReceiptModal" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" id="btnCloseReceiptModal" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="receiptForm" class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày nhận hàng *</label>
-            <input id="recDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+
+      <form id="receiptForm" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50">
+        <!-- Import from Photo / Scan / PDF -->
+        <section class="bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
+              <i data-lucide="scan-line" class="w-4 h-4 text-sky-600"></i>
+              Quét / Import phiếu (Ảnh, Scan, PDF)
+            </h4>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/80 text-sky-700 border border-sky-200">Tự điền</span>
           </div>
+          <label for="recFileInput" class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-sky-300 bg-white hover:bg-sky-50/60 cursor-pointer text-xs font-semibold text-sky-800 transition">
+            <i data-lucide="camera" class="w-4 h-4 text-sky-600"></i>
+            <span>Chụp phiếu / Chọn ảnh hoặc file PDF</span>
+            <input id="recFileInput" type="file" accept="image/*,application/pdf,.pdf" class="hidden" />
+          </label>
+          <div id="recImportStatus" class="hidden text-xs text-slate-600 flex items-center gap-2 px-1">
+            <span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-sky-600 border-t-transparent animate-spin shrink-0"></span>
+            <span id="recImportStatusText">Đang đọc nội dung phiếu...</span>
+          </div>
+          <div id="recImportPreview" class="hidden space-y-2 pt-1">
+            <div class="flex items-center justify-between gap-2">
+              <p id="recImportCount" class="text-[11px] font-bold text-emerald-800">Đã nhận diện 0 dòng vật tư</p>
+              <button type="button" id="btnClearRecImport" class="text-[11px] font-semibold text-rose-600 hover:underline">Đóng kết quả</button>
+            </div>
+            <div id="recImportRows" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" id="btnApplyBatchImport" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="check-check" class="w-4 h-4"></i>
+                <span id="btnApplyBatchLabel">Nhập tất cả mục đã chọn</span>
+              </button>
+            </div>
+            <details class="text-[11px] text-slate-500">
+              <summary class="cursor-pointer hover:text-slate-700">Xem văn bản đọc được (để đối chiếu)</summary>
+              <pre id="recImportRawText" class="mt-1 p-2 rounded-lg bg-white border border-slate-200 text-[10px] whitespace-pre-wrap max-h-28 overflow-y-auto"></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- Step 1: Vật tư & số lượng -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">1</span>
+              Chọn vật tư &amp; số lượng
+            </h4>
+            <span id="recUnitBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">ĐVT: Thùng</span>
+          </div>
+
+          <input type="hidden" id="recCategory" value="Giấy in" />
+          <div id="recCatGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-rcat="Giấy in" class="rec-cat-btn active py-2 px-2 rounded-xl text-xs font-medium text-center">Giấy in</button>
+            <button type="button" data-rcat="Mực in" class="rec-cat-btn py-2 px-2 rounded-xl text-xs font-medium text-center">Mực in</button>
+            <button type="button" data-rcat="Nhu yếu phẩm" class="rec-cat-btn py-2 px-2 rounded-xl text-xs font-medium text-center">Nhu yếu phẩm</button>
+            <button type="button" data-rcat="VPP khác" class="rec-cat-btn py-2 px-2 rounded-xl text-xs font-medium text-center">VPP khác</button>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Đợt / Số phiếu đăng ký</label>
-            <input id="recRef" type="text" placeholder="VD: Đợt T01/2027, CV .../CKKV4-TH" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <p class="text-[11px] font-medium text-slate-500 mb-1.5">Chạm nhanh mã trong kho:</p>
+            <div id="recItemChipGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Hoặc gõ tên / mã mới *</label>
+              <input id="recItem" type="text" required list="itemSuggestions" placeholder="VD: Giấy A4, CF276A..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">ĐVT *</label>
+              <select id="recUnit" required class="w-full px-2 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Thùng">Thùng</option>
+                <option value="Hộp">Hộp</option>
+                <option value="Ram">Ram</option>
+                <option value="Bình">Bình</option>
+                <option value="Cuộn">Cuộn</option>
+                <option value="Chai">Chai</option>
+                <option value="Bịch">Bịch</option>
+                <option value="Đôi">Đôi</option>
+                <option value="Xấp">Xấp</option>
+                <option value="Lọ">Lọ</option>
+                <option value="Cục">Cục</option>
+                <option value="Cây">Cây</option>
+                <option value="Cái">Cái</option>
+                <option value="Miếng">Miếng</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-[11px] font-medium text-slate-500">Số lượng nhập *</label>
+              <div class="flex items-center gap-1">
+                <button type="button" data-rqpreset="1" class="rq-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200">1</button>
+                <button type="button" data-rqpreset="5" class="rq-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200">5</button>
+                <button type="button" data-rqpreset="10" class="rq-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200">10</button>
+                <button type="button" data-rqpreset="20" class="rq-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200">20</button>
+                <button type="button" data-rqpreset="50" class="rq-preset text-[11px] font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200">50</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1.5">
+              <button type="button" id="btnRecQtyMinus" aria-label="Giảm số lượng" class="w-11 h-10 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 flex items-center justify-center active:scale-95 transition">
+                <i data-lucide="minus" class="w-4 h-4"></i>
+              </button>
+              <div class="flex-1 flex items-center justify-center gap-1.5">
+                <input id="recQty" type="number" min="1" step="1" value="1" required inputmode="numeric" class="w-20 text-center text-lg font-extrabold text-[#0f2d59] bg-transparent focus:outline-none" />
+                <span id="recQtyUnitText" class="text-sm font-medium text-slate-500">Thùng</span>
+              </div>
+              <button type="button" id="btnRecQtyPlus" aria-label="Tăng số lượng" class="w-11 h-10 rounded-lg bg-[#0f2d59] hover:bg-[#173f7a] text-white flex items-center justify-center active:scale-95 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Nguồn nhập & ngày -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">2</span>
+            Nguồn nhập &amp; ngày nhận
+          </h4>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 mb-1">Nguồn nhập *</label>
+            <input id="recSupplier" type="text" required value="Văn phòng Hải quan khu vực II" class="w-full px-3 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Ngày nhận hàng *</label>
+              <input id="recDate" type="date" required class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Đợt / Số phiếu</label>
+              <input id="recRef" type="text" placeholder="VD: Đợt T01/2027" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Ghi chú -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-[#0f2d59] text-white text-[10px] inline-flex items-center justify-center font-bold">3</span>
+            Người nhận / ghi chú
+          </h4>
+          <input id="recNote" type="text" placeholder="VD: Đã nhận đủ theo phiếu..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </section>
+
+        <!-- Live Stock Preview Bar -->
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="trending-up" class="w-4 h-4 text-teal-300 shrink-0"></i>
+            <span id="recLiveSummary" class="truncate font-medium">Chọn vật tư để xem tồn kho sau nhập</span>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nguồn / Nhà cung cấp *</label>
-            <input id="recSupplier" type="text" required value="Văn phòng Chi cục HQKV2" list="supplierSuggestions" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <datalist id="supplierSuggestions">
-              <option value="Văn phòng Chi cục HQKV2"></option>
-              <option value="Công ty TNHH TM DV Anh Phước"></option>
-              <option value="Công ty TNHH Ngọc"></option>
-            </datalist>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nhóm vật tư *</label>
-            <select id="recCategory" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-              <option value="Giấy in">Giấy in</option>
-              <option value="Mực in">Mực in</option>
-              <option value="Nhu yếu phẩm">Nhu yếu phẩm</option>
-              <option value="VPP khác">VPP khác</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên vật tư / Mã mực *</label>
-            <input id="recItem" type="text" required list="itemSuggestions" placeholder="VD: Giấy A4, CF276A, TN3608..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Số lượng nhập *</label>
-            <input id="recQty" type="number" min="1" step="1" required placeholder="10" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Đơn vị tính *</label>
-            <select id="recUnit" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-              <option value="Thùng">Thùng</option>
-              <option value="Hộp">Hộp</option>
-              <option value="Ram">Ram</option>
-              <option value="Bình">Bình</option>
-              <option value="Cuộn">Cuộn</option>
-              <option value="Cái">Cái</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Người nhận / Ghi chú</label>
-            <input id="recNote" type="text" placeholder="VD: Hoài nhận đủ theo phiếu..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          </div>
-        </div>
-        <p class="text-xs text-slate-500">Lưu xong sẽ <strong>tự động cộng</strong> số lượng vào tồn kho hiện tại (và tự tạo dòng kho mới nếu mã vật tư chưa có trong danh mục).</p>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="btnCancelReceiptModal" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
-          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow">Xác nhận nhập kho</button>
+
+        <div class="grid grid-cols-3 gap-2 pt-1 pb-2">
+          <button type="button" id="btnCancelReceiptModal" class="py-3 rounded-xl text-sm font-semibold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100">Hủy</button>
+          <button type="submit" class="col-span-2 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-[#0f2d59] to-[#174480] hover:from-[#13386d] hover:to-[#1d5196] text-white shadow-md inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Xác nhận nhập kho
+          </button>
         </div>
       </form>
     </div>
@@ -2390,11 +2497,78 @@ function doPost(e) {
       showToast(`Đã xóa dòng cấp phát${refunded}`);
     }
 
+    function updateRecSummary() {
+      const cat = document.getElementById('recCategory').value;
+      const item = document.getElementById('recItem').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('recQty').value || '1', 10) || 1);
+      const unit = document.getElementById('recUnit').value;
+      const uBadge = document.getElementById('recUnitBadge');
+      const uText = document.getElementById('recQtyUnitText');
+      if (uBadge) uBadge.textContent = `ĐVT: ${unit}`;
+      if (uText) uText.textContent = unit;
+      const el = document.getElementById('recLiveSummary');
+      if (!el) return;
+      if (!item) { el.textContent = 'Chọn hoặc nhập tên vật tư cần nhập kho'; return; }
+      const inv = inventory.find(i => i.category === cat && i.name.toLowerCase() === item.toLowerCase());
+      if (inv) {
+        el.textContent = `${item}: +${qty} ${unit} (tồn ${inv.stock} → ${Number(inv.stock) + qty} ${inv.unit})`;
+      } else {
+        el.textContent = `${item}: +${qty} ${unit} (sẽ tạo mã kho mới)`;
+      }
+    }
+
+    function renderRecItemChips(cat, selectedName) {
+      const grid = document.getElementById('recItemChipGrid');
+      if (!grid) return;
+      const items = inventory.filter(i => i.category === cat);
+      grid.innerHTML = items.map(it => {
+        const act = selectedName && it.name.toLowerCase() === selectedName.toLowerCase();
+        return `<button type="button" data-rname="${escapeHtml(it.name)}" data-runit="${escapeHtml(it.unit)}" class="rec-chip ${act ? 'active' : ''} px-2.5 py-1.5 rounded-lg text-xs font-medium">${escapeHtml(it.name)} <span class="text-[10px] opacity-70">(${it.stock})</span></button>`;
+      }).join('');
+      grid.querySelectorAll('.rec-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('recItem').value = btn.dataset.rname;
+          const unitSel = document.getElementById('recUnit');
+          if (btn.dataset.runit && Array.from(unitSel.options).some(o => o.value === btn.dataset.runit)) {
+            unitSel.value = btn.dataset.runit;
+          }
+          grid.querySelectorAll('.rec-chip').forEach(b => b.classList.toggle('active', b === btn));
+          updateRecSummary();
+        });
+      });
+    }
+
+    function setRecCategory(cat, preselectFirst = true) {
+      document.getElementById('recCategory').value = cat;
+      document.querySelectorAll('#recCatGrid .rec-cat-btn').forEach(b => b.classList.toggle('active', b.dataset.rcat === cat));
+      const items = inventory.filter(i => i.category === cat);
+      const first = preselectFirst && items.length ? items[0] : null;
+      if (first) {
+        document.getElementById('recItem').value = first.name;
+        const unitSel = document.getElementById('recUnit');
+        if (Array.from(unitSel.options).some(o => o.value === first.unit)) unitSel.value = first.unit;
+      } else if (preselectFirst) {
+        document.getElementById('recItem').value = '';
+      }
+      renderRecItemChips(cat, first ? first.name : document.getElementById('recItem').value);
+      updateRecSummary();
+    }
+
     function openReceiptModal() {
       document.getElementById('receiptForm').reset();
       document.getElementById('recDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('recQty').value = 1;
+      document.getElementById('recSupplier').value = 'Văn phòng Hải quan khu vực II';
+      const impPrev = document.getElementById('recImportPreview');
+      const impStat = document.getElementById('recImportStatus');
+      const impInput = document.getElementById('recFileInput');
+      if (impPrev) impPrev.classList.add('hidden');
+      if (impStat) impStat.classList.add('hidden');
+      if (impInput) impInput.value = '';
+      setRecCategory('Giấy in', true);
       document.getElementById('receiptModal').classList.remove('hidden');
       document.getElementById('receiptModal').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeReceiptModal() {
@@ -3035,6 +3209,283 @@ function doPost(e) {
       closeLogModal();
       renderAll();
       showToast(id ? 'Đã cập nhật dòng cấp phát' : 'Đã ghi nhận cấp phát mới');
+    });
+
+    document.querySelectorAll('#recCatGrid .rec-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => setRecCategory(btn.dataset.rcat, true));
+    });
+
+    document.getElementById('btnRecQtyMinus').addEventListener('click', () => {
+      const n = Math.max(1, (parseInt(document.getElementById('recQty').value, 10) || 1) - 1);
+      document.getElementById('recQty').value = n;
+      updateRecSummary();
+    });
+    document.getElementById('btnRecQtyPlus').addEventListener('click', () => {
+      const n = Math.max(1, (parseInt(document.getElementById('recQty').value, 10) || 1) + 1);
+      document.getElementById('recQty').value = n;
+      updateRecSummary();
+    });
+    document.querySelectorAll('.rq-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('recQty').value = Number(btn.dataset.rqpreset);
+        updateRecSummary();
+      });
+    });
+    ['recItem', 'recQty', 'recUnit'].forEach(fid => {
+      document.getElementById(fid).addEventListener('input', updateRecSummary);
+      document.getElementById(fid).addEventListener('change', updateRecSummary);
+    });
+
+
+    // Lazy script loader for PDF.js & Tesseract.js (only downloaded when user imports a receipt)
+    function loadExtScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Không tải được thư viện đọc file'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function normVn(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function setRecImportStatus(show, text) {
+      const box = document.getElementById('recImportStatus');
+      const lbl = document.getElementById('recImportStatusText');
+      if (!box) return;
+      box.classList.toggle('hidden', !show);
+      if (text && lbl) lbl.textContent = text;
+    }
+
+    function parseReceiptTextToItems(rawText) {
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2);
+      const found = [];
+      const seenKeys = new Set();
+
+      // Build searchable catalog from live inventory (longer names first for accurate matching)
+      const catalog = inventory.map(inv => {
+        const aliases = [inv.name];
+        const nm = normVn(inv.name);
+        if (nm === 'giay a4') aliases.push('giay in a4', 'giay photo a4', 'giay a4');
+        if (nm === 'cf276a') aliases.push('276a', 'hp 76a cf276a', 'cf 276a');
+        if (nm === 'cf280a') aliases.push('280a', 'cf 280a');
+        if (nm.includes('tn3608')) aliases.push('tn3608', 'tn 3608', 'brother 3608');
+        if (nm.includes('sharp')) aliases.push('mx 500at', 'mx500at', 'sharp 500');
+        if (nm.includes('giay ve sinh')) aliases.push('giay ve sinh', 'gvs');
+        if (nm.includes('khan giay lua')) aliases.push('khan giay lua', 'khan hop');
+        if (nm.includes('khan giay uot')) aliases.push('khan uot', 'giay uot');
+        if (nm.includes('khan giay an')) aliases.push('giay an', 'khan an');
+        if (nm.includes('nuoc uong binh')) aliases.push('nuoc binh 19l', 'nuoc 19l');
+        if (nm.includes('350ml')) aliases.push('nuoc chai 350', 'chai 350ml');
+        if (nm.includes('500ml')) aliases.push('nuoc chai 500', 'chai 500ml');
+        return { inv, keys: aliases.map(normVn).filter(Boolean) };
+      }).sort((a, b) => Math.max(...b.keys.map(k => k.length)) - Math.max(...a.keys.map(k => k.length)));
+
+      // Extract realistic quantity from the same line (ignoring years, dimensions, ml/g/kg/L specs)
+      function extractQty(line, matchedKey) {
+        let cleaned = normVn(line);
+        // Remove matched item name & common model specs so numbers like 276, 350, 500, 19, 180, 2026 aren't picked as qty
+        cleaned = cleaned.replace(matchedKey, ' ');
+        cleaned = cleaned.replace(/\b(202[0-9]|19[0-9]{2}|350ml|500ml|800g|90g|180|19l|276a|280a|3608|500at|80a|76a|26a|05a|49a|53a)\b/g, ' ');
+        cleaned = cleaned.replace(/\b(thung|hop|ram|binh|cuon|chai|bich|doi|xap|lo|cuc|cay|cai|mieng|sl|so luong)\b/g, ' ');
+        // Prefer trailing small integer (1..500)
+        const nums = cleaned.match(/\b(\d{1,3})\b/g);
+        if (!nums) return 1;
+        const candidates = nums.map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 500);
+        if (!candidates.length) return 1;
+        return candidates[candidates.length - 1];
+      }
+
+      for (const line of lines) {
+        const nl = normVn(line);
+        if (nl.length < 2) continue;
+        for (const entry of catalog) {
+          const hit = entry.keys.find(k => {
+            if (k.length <= 3) {
+              return new RegExp(`\\b${k}\\b`).test(nl);
+            }
+            return nl.includes(k);
+          });
+          if (hit) {
+            const qty = extractQty(line, hit);
+            const dedupeKey = `${entry.inv.category}::${entry.inv.name}`;
+            if (!seenKeys.has(dedupeKey)) {
+              seenKeys.add(dedupeKey);
+              found.push({
+                checked: true,
+                category: entry.inv.category,
+                name: entry.inv.name,
+                unit: entry.inv.unit,
+                qty: qty
+              });
+            }
+            break;
+          }
+        }
+      }
+      return found;
+    }
+
+    let importedDraftItems = [];
+    function renderRecImportPreview(items, rawText) {
+      importedDraftItems = items;
+      const preview = document.getElementById('recImportPreview');
+      const rowsEl = document.getElementById('recImportRows');
+      const countEl = document.getElementById('recImportCount');
+      const rawEl = document.getElementById('recImportRawText');
+      if (rawEl) rawEl.textContent = rawText || '(Không trích xuất được văn bản)';
+      preview.classList.remove('hidden');
+
+      if (!items.length) {
+        countEl.textContent = 'Chưa khớp tự động được mã kho — kiểm tra văn bản gốc hoặc chọn tay bên dưới.';
+        rowsEl.innerHTML = '';
+        document.getElementById('btnApplyBatchImport').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('btnApplyBatchImport').classList.remove('hidden');
+      countEl.textContent = `Đã nhận diện ${items.length} dòng vật tư từ phiếu (bạn có thể sửa trước khi nhập):`;
+      rowsEl.innerHTML = items.map((it, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 text-xs">
+          <input type="checkbox" data-iidx="${idx}" class="rec-imp-chk w-4 h-4 accent-emerald-600 shrink-0" ${it.checked ? 'checked' : ''} />
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</div>
+            <div class="text-[10px] text-slate-500">${escapeHtml(it.category)} • ${escapeHtml(it.unit)}</div>
+          </div>
+          <input type="number" min="1" step="1" data-iidx="${idx}" value="${it.qty}" class="rec-imp-qty w-16 px-2 py-1 text-center font-bold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      `).join('');
+
+      rowsEl.querySelectorAll('.rec-imp-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          importedDraftItems[Number(chk.dataset.iidx)].checked = chk.checked;
+          const cnt = importedDraftItems.filter(x => x.checked).length;
+          document.getElementById('btnApplyBatchLabel').textContent = `Nhập tất cả mục đã chọn (${cnt})`;
+        });
+      });
+      rowsEl.querySelectorAll('.rec-imp-qty').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const val = Math.max(1, parseInt(inp.value || '1', 10) || 1);
+          importedDraftItems[Number(inp.dataset.iidx)].qty = val;
+        });
+      });
+      document.getElementById('btnApplyBatchLabel').textContent = `Nhập tất cả mục đã chọn (${items.length})`;
+      if (items.length === 1) {
+        // Also sync directly into the main form inputs when only 1 item detected
+        const first = items[0];
+        setRecCategory(first.category, false);
+        document.getElementById('recItem').value = first.name;
+        const unitSel = document.getElementById('recUnit');
+        if (Array.from(unitSel.options).some(o => o.value === first.unit)) unitSel.value = first.unit;
+        document.getElementById('recQty').value = first.qty;
+        renderRecItemChips(first.category, first.name);
+        updateRecSummary();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function extractTextFromPdf(file) {
+      await loadExtScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      const pdfjsLib = window.pdfjsLib;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const data = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data }).promise;
+      let fullText = '';
+      const maxPages = Math.min(pdf.numPages, 3);
+      for (let p = 1; p <= maxPages; p++) {
+        setRecImportStatus(true, `Đang đọc trang ${p}/${maxPages} của file PDF...`);
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        const lines = tc.items.map(it => it.str).join(' ');
+        fullText += lines + '\n';
+      }
+      // If PDF is scanned image (very little text), render page 1 to canvas & run OCR
+      if (fullText.trim().length < 25) {
+        setRecImportStatus(true, 'File PDF dạng scan — đang chuyển sang nhận diện chữ (OCR)...');
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        return await runImageOcr(canvas);
+      }
+      return fullText;
+    }
+
+    async function runImageOcr(source) {
+      await loadExtScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+      const res = await window.Tesseract.recognize(source, 'vie+eng', {
+        logger: m => {
+          if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+            setRecImportStatus(true, `Đang nhận diện chữ trên phiếu: ${Math.round(m.progress * 100)}%`);
+          }
+        }
+      });
+      return res && res.data ? res.data.text : '';
+    }
+
+    document.getElementById('recFileInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById('recImportPreview').classList.add('hidden');
+      setRecImportStatus(true, 'Đang chuẩn bị đọc file...');
+      try {
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const rawText = isPdf ? await extractTextFromPdf(file) : await runImageOcr(file);
+        const items = parseReceiptTextToItems(rawText);
+        setRecImportStatus(false);
+        renderRecImportPreview(items, rawText);
+      } catch (err) {
+        setRecImportStatus(false);
+        showToast('Không đọc được file — kiểm tra kết nối mạng hoặc thử ảnh rõ hơn.');
+      }
+    });
+
+    document.getElementById('btnClearRecImport').addEventListener('click', () => {
+      document.getElementById('recImportPreview').classList.add('hidden');
+      document.getElementById('recFileInput').value = '';
+      importedDraftItems = [];
+    });
+
+    document.getElementById('btnApplyBatchImport').addEventListener('click', () => {
+      const selected = importedDraftItems.filter(x => x.checked && x.qty >= 1);
+      if (!selected.length) { showToast('Hãy chọn ít nhất 1 dòng vật tư để nhập kho'); return; }
+      const dateVal = document.getElementById('recDate').value || new Date().toISOString().slice(0, 10);
+      const refVal = document.getElementById('recRef').value.trim();
+      const supVal = document.getElementById('recSupplier').value.trim() || 'Văn phòng Hải quan khu vực II';
+      const noteVal = document.getElementById('recNote').value.trim();
+      const mergedNote = [supVal, noteVal].filter(Boolean).join(' • ');
+      const baseId = Date.now();
+      selected.forEach((it, idx) => {
+        receipts.push({
+          id: baseId + idx,
+          date: dateVal,
+          ref: refVal,
+          category: it.category,
+          item: it.name,
+          qty: Number(it.qty),
+          unit: it.unit,
+          note: mergedNote
+        });
+        const inv = inventory.find(i => i.category === it.category && i.name.toLowerCase() === it.name.toLowerCase());
+        if (inv) inv.stock = Number(inv.stock) + Number(it.qty);
+        else inventory.push({ id: 'i' + (baseId + idx), name: it.name, category: it.category, unit: it.unit, stock: Number(it.qty), min: 3, note: `Nhập kho ${fmtDate(dateVal)}` });
+      });
+      saveState();
+      closeReceiptModal();
+      renderAll();
+      showToast(`Đã nhập kho tự động ${selected.length} dòng vật tư!`);
     });
 
     document.getElementById('receiptForm').addEventListener('submit', e => {
