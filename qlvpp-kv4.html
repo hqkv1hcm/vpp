@@ -435,12 +435,12 @@
       <div class="card p-4">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2 min-w-0">
-            <h2 class="text-sm font-bold text-slate-800 truncate">Tồn từng mã Mực &amp; Giấy</h2>
-            <span class="hidden sm:inline text-[11px] text-slate-400">(Xanh: đủ dùng • Vàng: sắp hết • Đỏ: đã hết)</span>
+            <h2 class="text-sm font-bold text-slate-800 truncate">Tồn từng mã Mực in</h2>
+            <span class="hidden sm:inline text-[11px] text-slate-400">(Xếp giảm dần theo lượng dùng năm 2026)</span>
           </div>
           <button type="button" data-goto-tab="inventory" class="text-xs font-semibold text-teal-700 hover:underline whitespace-nowrap">Quản lý kho →</button>
         </div>
-        <div id="dashboardStockGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+        <div id="dashboardStockGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"></div>
       </div>
 
       <!-- Mobile Toggle for Charts -->
@@ -2012,9 +2012,25 @@ function doPost(e) {
 
       const grid = document.getElementById('dashboardStockGrid');
       if (grid) {
-        const primaryItems = inventory.filter(i => i.category === 'Giấy in' || i.category === 'Mực in');
+        const inkUsageMap = {};
+        logs.filter(l => l.category === 'Mực in').forEach(l => {
+          const code = normInkCode(l.item);
+          inkUsageMap[code] = (inkUsageMap[code] || 0) + Number(l.qty || 0);
+        });
+        const getDashUsage = (it) => {
+          if (it.category === 'Giấy in') return paperTotal;
+          return Math.max(0, inkUsageMap[normInkCode(it.name)] || 0);
+        };
+        const primaryItems = inventory
+          .filter(i => i.category === 'Mực in')
+          .sort((a, b) => {
+            const diff = getDashUsage(b) - getDashUsage(a);
+            if (diff !== 0) return diff;
+            return a.name.localeCompare(b.name, 'vi');
+          });
         grid.innerHTML = primaryItems.map(it => {
           const st = Number(it.stock);
+          const used = getDashUsage(it);
           const cls = st === 0
             ? 'bg-rose-50 border-rose-200 text-rose-800'
             : (st <= Number(it.min) ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50/70 border-emerald-200 text-emerald-900');
@@ -2028,10 +2044,11 @@ function doPost(e) {
                 <span class="text-[9px] px-1 py-0.5 rounded bg-white/70 text-slate-500 shrink-0">${tag}</span>
               </div>
               <div class="mt-1 flex items-baseline gap-1 flex-wrap">
-                <span class="text-lg font-bold leading-none">${st}</span>
+                <span class="text-lg font-bold leading-none tabular-nums">${st}</span>
                 <span class="text-[10px] opacity-75">${escapeHtml(it.unit)}</span>
                 ${paperEquiv(it.category, st, it.unit) ? `<span class="text-[10px] font-medium opacity-75 ml-0.5">(${paperEquiv(it.category, st, it.unit)})</span>` : ''}
               </div>
+              <div class="mt-1 text-[10px] opacity-70 font-medium tabular-nums">Đã dùng: ${used} ${escapeHtml(it.unit)}</div>
             </button>
           `;
         }).join('');
