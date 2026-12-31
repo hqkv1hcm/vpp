@@ -319,6 +319,13 @@
         <button id="btnExportCsv" class="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition" title="Xuất nhật ký ra CSV">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
         </button>
+        <button id="btnBackupJson" type="button" class="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-teal-200 hover:text-white transition" title="Sao lưu toàn bộ dữ liệu (JSON)">
+          <i data-lucide="database-backup" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="btnRestoreJson" type="button" class="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-sky-200 hover:text-white transition" title="Khôi phục / Import dữ liệu từ file JSON">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+        </button>
+        <input id="inputRestoreJson" type="file" accept=".json,application/json" class="hidden" />
         <button id="btnResetDemo" class="hidden md:inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition" title="Khôi phục dữ liệu gốc năm 2026">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
@@ -1954,6 +1961,28 @@ function doPost(e) {
       if (window.lucide) lucide.createIcons();
     }
 
+    const RAM_PER_THUNG = 5;
+    function formatNumClean(n) {
+      return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
+    }
+    function paperEquiv(category, qty, unit) {
+      if (category !== 'Giấy in') return '';
+      const n = Math.abs(Number(qty || 0));
+      if (!n) return '';
+      const u = String(unit || '').trim().toLowerCase();
+      if (u === 'thùng') return `${formatNumClean(n * RAM_PER_THUNG)} ram`;
+      if (u === 'ram') return `${formatNumClean(n / RAM_PER_THUNG)} thùng`;
+      return '';
+    }
+    function paperEquivParen(category, qty, unit) {
+      const eq = paperEquiv(category, qty, unit);
+      return eq ? ` (${eq})` : '';
+    }
+    function paperEquivBadge(category, qty, unit) {
+      const eq = paperEquiv(category, qty, unit);
+      return eq ? `<span class="text-[11px] font-medium text-sky-700 bg-sky-50 border border-sky-200/80 px-1.5 py-0.5 rounded-md whitespace-nowrap">≈ ${eq}</span>` : '';
+    }
+
     function renderKPIs() {
       const paperTotal = logs.filter(l => l.category === 'Giấy in').reduce((s, l) => s + Number(l.qty || 0), 0);
       const inkOut = logs.filter(l => l.category === 'Mực in' && l.qty > 0).reduce((s, l) => s + Number(l.qty), 0);
@@ -1998,9 +2027,10 @@ function doPost(e) {
                 <span class="text-[11px] font-semibold truncate">${escapeHtml(it.name)}</span>
                 <span class="text-[9px] px-1 py-0.5 rounded bg-white/70 text-slate-500 shrink-0">${tag}</span>
               </div>
-              <div class="mt-1 flex items-baseline gap-1">
+              <div class="mt-1 flex items-baseline gap-1 flex-wrap">
                 <span class="text-lg font-bold leading-none">${st}</span>
                 <span class="text-[10px] opacity-75">${escapeHtml(it.unit)}</span>
+                ${paperEquiv(it.category, st, it.unit) ? `<span class="text-[10px] font-medium opacity-75 ml-0.5">(${paperEquiv(it.category, st, it.unit)})</span>` : ''}
               </div>
             </button>
           `;
@@ -2223,7 +2253,7 @@ function doPost(e) {
               </div>
               <div class="text-right shrink-0">
                 <div class="text-xl font-extrabold tabular-nums leading-none ${l.qty < 0 ? 'text-amber-600' : 'text-[#0f2d59]'}">${l.qty}</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(l.unit)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(l.unit)}${paperEquiv(l.category, l.qty, l.unit) ? `<div class="text-[10px] font-medium text-sky-700">≈ ${paperEquiv(l.category, l.qty, l.unit)}</div>` : ''}</div>
               </div>
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -2243,7 +2273,7 @@ function doPost(e) {
           <td class="px-4 py-2.5"><span class="font-semibold text-slate-800">${escapeHtml(l.dept)}</span>${l.subDept ? `<div class="text-[11px] text-slate-500">${escapeHtml(l.subDept)}</div>` : ''}</td>
           <td class="px-4 py-2.5">${qtyBadge(l.category, l.qty)}</td>
           <td class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(l.item)}</td>
-          <td class="px-4 py-2.5 text-right font-semibold whitespace-nowrap ${l.qty < 0 ? 'text-amber-700' : 'text-slate-900'}">${l.qty} <span class="text-xs font-normal text-slate-500">${escapeHtml(l.unit)}</span></td>
+          <td class="px-4 py-2.5 text-right font-semibold whitespace-nowrap ${l.qty < 0 ? 'text-amber-700' : 'text-slate-900'}">${l.qty} <span class="text-xs font-normal text-slate-500">${escapeHtml(l.unit)}</span>${paperEquiv(l.category, l.qty, l.unit) ? `<div class="text-[10px] font-medium text-sky-700">≈ ${paperEquiv(l.category, l.qty, l.unit)}</div>` : ''}</td>
           <td class="px-4 py-2.5 text-slate-600 text-xs">
             <div>${escapeHtml(l.person || '—')}</div>
             ${l.signature ? `<button type="button" onclick="openSigView('${escapeHtml(l.person || 'Người nhận')}', '${fmtDate(l.date)}', '${l.id}', 'log')" class="mt-1 inline-block rounded border border-slate-200 bg-white px-1 py-0.5 hover:border-teal-400" title="Bấm để xem chữ ký"><img src="${l.signature}" alt="Ký" class="h-6 max-w-[70px] object-contain" /></button>` : ''}
@@ -2323,11 +2353,12 @@ function doPost(e) {
 
               <div class="flex items-center justify-between gap-3 pt-1">
                 <button type="button" onclick="openQuickStockModal('${it.id}')" class="text-left group flex-1 min-w-0" title="Chạm để nhập số lượng nhanh">
-                  <div class="flex items-baseline gap-1.5">
+                  <div class="flex items-baseline gap-1.5 flex-wrap">
                     <span class="text-3xl font-extrabold text-[#0f2d59] tabular-nums leading-none">${it.stock}</span>
                     <span class="text-sm font-medium text-slate-500">${escapeHtml(it.unit)}</span>
+                    ${paperEquivBadge(it.category, it.stock, it.unit)}
                   </div>
-                  <div class="text-xs text-slate-400 mt-1">Định mức tối thiểu: ${it.min} ${escapeHtml(it.unit)}</div>
+                  <div class="text-xs text-slate-400 mt-1">Định mức tối thiểu: ${it.min} ${escapeHtml(it.unit)}${paperEquivParen(it.category, it.min, it.unit)}</div>
                 </button>
                 <button type="button" onclick="openQuickStockModal('${it.id}')" class="h-11 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white text-sm font-bold shadow-sm inline-flex items-center gap-1.5 shrink-0">
                   <i data-lucide="pencil-line" class="w-4 h-4"></i>
@@ -2355,7 +2386,7 @@ function doPost(e) {
             <td class="px-4 py-2.5">${catBadge(it.category)}</td>
             <td class="px-4 py-2.5">
               <div class="flex items-baseline justify-between gap-2 text-xs mb-1">
-                <button type="button" onclick="openQuickStockModal('${it.id}')" class="inline-flex items-baseline gap-1 font-bold text-slate-900 hover:text-teal-700 hover:underline decoration-teal-400 underline-offset-2 tabular-nums" title="Bấm để nhập số lượng nhanh">${it.stock} <span class="font-normal text-slate-500">${escapeHtml(it.unit)}</span></button>
+                <button type="button" onclick="openQuickStockModal('${it.id}')" class="inline-flex items-baseline gap-1 font-bold text-slate-900 hover:text-teal-700 hover:underline decoration-teal-400 underline-offset-2 tabular-nums" title="Bấm để nhập số lượng nhanh">${it.stock} <span class="font-normal text-slate-500">${escapeHtml(it.unit)}</span>${paperEquiv(it.category, it.stock, it.unit) ? `<span class="text-[11px] font-medium text-sky-700 ml-0.5">(${paperEquiv(it.category, it.stock, it.unit)})</span>` : ''}</button>
                 <button type="button" onclick="editMinInline(this, '${it.id}')" class="text-slate-400 hover:text-[#0f2d59] hover:underline" title="Bấm để chỉnh ngưỡng min">min ${it.min}</button>
               </div>
               <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -2550,7 +2581,7 @@ function doPost(e) {
       const previewDelta = document.getElementById('qsPreviewDelta');
       const minVal = Math.max(0, parseInt(document.getElementById('qsMinInput').value, 10) || 0);
 
-      previewText.textContent = `${it.name}: ${it.stock} → ${nextStock} ${it.unit}`;
+      previewText.textContent = `${it.name}: ${it.stock} → ${nextStock} ${it.unit}${paperEquivParen(it.category, nextStock, it.unit)}`;
       previewDelta.textContent = diff > 0 ? `+${diff}` : String(diff);
 
       previewDelta.className = 'text-xs font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums ';
@@ -2676,7 +2707,7 @@ function doPost(e) {
           <td class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(r.ref || '—')}</td>
           <td class="px-4 py-2.5">${catBadge(r.category)}</td>
           <td class="px-4 py-2.5 font-semibold text-slate-800">${escapeHtml(r.item)}</td>
-          <td class="px-4 py-2.5 text-right font-bold text-sky-700">+${r.qty} <span class="text-xs font-normal text-slate-500">${escapeHtml(r.unit)}</span></td>
+          <td class="px-4 py-2.5 text-right font-bold text-sky-700">+${r.qty} <span class="text-xs font-normal text-slate-500">${escapeHtml(r.unit)}</span>${paperEquiv(r.category, r.qty, r.unit) ? `<div class="text-[10px] font-medium text-sky-600">≈ ${paperEquiv(r.category, r.qty, r.unit)}</div>` : ''}</td>
           <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(r.note || '—')}</td>
           <td class="px-4 py-2.5 text-right no-print">
             <button onclick="deleteReceipt(${r.id})" class="p-1 text-slate-400 hover:text-rose-600" title="Xóa & hoàn tồn kho"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -2693,7 +2724,7 @@ function doPost(e) {
               </div>
               <div class="text-right shrink-0">
                 <div class="text-xl font-extrabold text-sky-700 tabular-nums leading-none">+${r.qty}</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(r.unit)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(r.unit)}${paperEquiv(r.category, r.qty, r.unit) ? `<div class="text-[10px] font-medium text-sky-700">≈ ${paperEquiv(r.category, r.qty, r.unit)}</div>` : ''}</div>
               </div>
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -3040,9 +3071,11 @@ function doPost(e) {
       const pText = document.getElementById('logPreviewText');
       const pStock = document.getElementById('logPreviewStock');
       if (pText) {
+        const cat = document.getElementById('inpCategory').value;
+        const eq = paperEquivParen(cat, qty, unit);
         pText.textContent = qty < 0
-          ? `${dept} trả lại ${Math.abs(qty)} ${unit} ${item}`
-          : `${dept} nhận ${qty} ${unit} ${item}`;
+          ? `${dept} trả lại ${Math.abs(qty)} ${unit}${eq} ${item}`
+          : `${dept} nhận ${qty} ${unit}${eq} ${item}`;
       }
       if (pStock) {
         const match = inventory.find(i => i.name.toLowerCase() === item.toLowerCase());
@@ -3128,10 +3161,12 @@ function doPost(e) {
       if (!el) return;
       if (!item) { el.textContent = 'Chọn hoặc nhập tên vật tư cần nhập kho'; return; }
       const inv = inventory.find(i => i.category === cat && i.name.toLowerCase() === item.toLowerCase());
+      const recEq = paperEquivParen(cat, qty, unit);
       if (inv) {
-        el.textContent = `${item}: +${qty} ${unit} (tồn ${inv.stock} → ${Number(inv.stock) + qty} ${inv.unit})`;
+        const nextTotal = Number(inv.stock) + qty;
+        el.textContent = `${item}: +${qty} ${unit}${recEq} (tồn ${inv.stock} → ${nextTotal} ${inv.unit}${paperEquivParen(inv.category, nextTotal, inv.unit)})`;
       } else {
-        el.textContent = `${item}: +${qty} ${unit} (sẽ tạo mã kho mới)`;
+        el.textContent = `${item}: +${qty} ${unit}${recEq} (sẽ tạo mã kho mới)`;
       }
     }
 
@@ -4397,6 +4432,14 @@ function doPost(e) {
         <i data-lucide="download" class="w-5 h-5 text-sky-600 shrink-0"></i>
         <span class="text-sm font-semibold text-slate-800">Xuất nhật ký ra CSV</span>
       </button>
+      <button type="button" id="mobActBackupJson" class="w-full p-3 rounded-xl hover:bg-teal-50 border border-teal-200 flex items-center gap-3 text-left">
+        <i data-lucide="database-backup" class="w-5 h-5 text-teal-600 shrink-0"></i>
+        <span class="text-sm font-semibold text-teal-900">Sao lưu dữ liệu (JSON)</span>
+      </button>
+      <button type="button" id="mobActRestoreJson" class="w-full p-3 rounded-xl hover:bg-sky-50 border border-sky-200 flex items-center gap-3 text-left">
+        <i data-lucide="upload" class="w-5 h-5 text-sky-700 shrink-0"></i>
+        <span class="text-sm font-semibold text-sky-900">Khôi phục / Import JSON</span>
+      </button>
       <button type="button" id="mobActReset" class="w-full p-3 rounded-xl hover:bg-rose-50 border border-rose-200 flex items-center gap-3 text-left">
         <i data-lucide="rotate-ccw" class="w-5 h-5 text-rose-600 shrink-0"></i>
         <span class="text-sm font-semibold text-rose-700">Khôi phục dữ liệu gốc 2026</span>
@@ -4461,6 +4504,8 @@ function doPost(e) {
     wireClick('mobActGasCfg', 'btnOpenGasModal', 'mobileMoreSheet');
     wireClick('mobActQr', 'btnOpenQrModal', 'mobileMoreSheet');
     wireClick('mobActCsv', 'btnExportCsv', 'mobileMoreSheet');
+    wireClick('mobActBackupJson', 'btnBackupJson', 'mobileMoreSheet');
+    wireClick('mobActRestoreJson', 'btnRestoreJson', 'mobileMoreSheet');
     wireClick('mobActReset', 'btnResetDemo', 'mobileMoreSheet');
 
     const btnCharts = document.getElementById('btnToggleMobCharts');
@@ -4536,6 +4581,69 @@ function doPost(e) {
     const logModal = document.getElementById('logModal');
     logModal?.addEventListener('click', e => {
       if (e.target === logModal) closeLogModal();
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const btnBackup = document.getElementById('btnBackupJson');
+    const btnRestore = document.getElementById('btnRestoreJson');
+    const inpRestore = document.getElementById('inputRestoreJson');
+
+    btnBackup?.addEventListener('click', () => {
+      try {
+        const payload = {
+          app: 'qlvpp-kv4',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          inventory,
+          logs,
+          receipts,
+          requests
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `vpp-kv4-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Đã sao lưu JSON (${inventory.length} vật tư, ${logs.length} cấp phát, ${receipts.length} nhập kho)`);
+      } catch (err) {
+        showToast('Không thể xuất file sao lưu JSON.');
+      }
+    });
+
+    btnRestore?.addEventListener('click', () => {
+      if (inpRestore) {
+        inpRestore.value = '';
+        inpRestore.click();
+      }
+    });
+
+    inpRestore?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || typeof data !== 'object' || (!Array.isArray(data.inventory) && !Array.isArray(data.logs))) {
+          showToast('File JSON không đúng định dạng sao lưu VPP KV4.');
+          return;
+        }
+        if (Array.isArray(data.inventory)) inventory = data.inventory;
+        if (Array.isArray(data.logs)) logs = data.logs;
+        if (Array.isArray(data.receipts)) receipts = data.receipts;
+        if (Array.isArray(data.requests)) requests = data.requests;
+        saveState();
+        renderAll();
+        showToast(`Đã khôi phục: ${inventory.length} vật tư, ${logs.length} cấp phát, ${receipts.length} nhập kho.`);
+      } catch (err) {
+        showToast('Lỗi đọc file JSON. Vui lòng kiểm tra lại file sao lưu.');
+      }
     });
   });
 </script>
